@@ -243,6 +243,7 @@ function ExtractedTextView({ m }: { m: Material }) {
     return () => {
       alive = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- recarrega só quando o arquivo de texto muda, não a cada edição do material
   }, [m.textoAssetId]);
   if (text === "carregando") return <LoadingBlock label="Carregando o texto…" />;
   if (!text) return <p className="text-[14px] text-muted">Não há texto para mostrar.</p>;

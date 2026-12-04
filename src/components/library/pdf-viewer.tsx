@@ -71,6 +71,7 @@ export function PdfViewer({ assetId, initialPage = 1 }: { assetId: string; initi
   // Vai para a página pedida (ex.: vindo da busca).
   useEffect(() => {
     if (pdf && initialPage > 1) requestAnimationFrame(() => goTo(initialPage, "auto"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao abrir o PDF, não a cada página pedida depois
   }, [pdf]);
 
   const goTo = (n: number, behavior: ScrollBehavior = "smooth") => {
@@ -165,6 +166,7 @@ function PdfPage({ n, doc, width, ratio, register }: { n: number; doc: PDFDocume
       io.disconnect();
       register(null);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- registra o elemento uma vez, ao montar
   }, []);
 
   useEffect(() => {

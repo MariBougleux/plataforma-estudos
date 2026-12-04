@@ -354,12 +354,14 @@ async function executarEtapa(r: Run, e: Etapa): Promise<void> {
         opcoes(r, e),
       );
       const lista = Array.isArray(bruto?.assuntos) ? bruto.assuntos : [];
-      const assuntos = assuntosDaIa(lista, fontes);
       const ids = new Set(existentes.map((x) => x.id));
       const complementos: Etapa[] = [];
       const novosAssuntos: Assunto[] = [];
-      assuntos.forEach((a, i) => {
-        const alvo = String((lista[i] as Record<string, unknown> | undefined)?.secaoExistente ?? "").trim();
+      // Item por item, para a seção de destino continuar junto do seu assunto mesmo se algum item vier inválido.
+      lista.forEach((item) => {
+        const a = assuntosDaIa([item], fontes)[0];
+        if (!a) return;
+        const alvo = String((item as Record<string, unknown> | undefined)?.secaoExistente ?? "").trim();
         if (ids.has(alvo)) {
           complementos.push({ id: `complemento-${newId().slice(0, 8)}`, tipo: "complemento", titulo: `Acréscimos: ${existentes.find((x) => x.id === alvo)?.titulo ?? a.titulo}`, status: "pendente", erro: "", alvo, assunto: a });
         } else novosAssuntos.push(a);

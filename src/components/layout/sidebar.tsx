@@ -1,4 +1,4 @@
-import { BRAND_ICON, NAV_GROUPS, SETTINGS_ITEM, type NavItem } from "@/lib/navigation";
+import { BRAND_ICON, GUIDE_ITEM, NAV_GROUPS, SETTINGS_ITEM, type NavItem } from "@/lib/navigation";
 import { displayPlatformName, usePreferences } from "@/lib/preferences/store";
 import { href, sectionOf, useRoute } from "@/lib/router";
 import { cn } from "@/lib/utils";
@@ -59,7 +59,8 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           </div>
         ))}
       </nav>
-      <div className="border-t border-border pt-3">
+      <div className="flex flex-col gap-0.5 border-t border-border pt-3">
+        <NavLink item={GUIDE_ITEM} onNavigate={onNavigate} />
         <NavLink item={SETTINGS_ITEM} onNavigate={onNavigate} />
       </div>
     </div>

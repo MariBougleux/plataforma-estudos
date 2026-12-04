@@ -19,6 +19,7 @@ Legenda: ✅ operacional · 🔌 depende de configuração externa · 🛠️ a 
 |---|---|---|---|
 | Identidade visual, tema claro/escuro/automático, layout responsivo | ✅ | 1 | Automático acompanha o tema do claude.ai |
 | Menu lateral e navegação (computador, tablet, celular) | ✅ | 1 | |
+| Guia "Como usar" dentro da plataforma, com o roteiro para começar o semestre | ✅ | 4 | Menu → Como usar |
 | Painel com dados reais: progresso, disciplinas, próximas provas, trabalhos pendentes, aulas de hoje, apostilas, acessados recentemente, "continuar estudando" | ✅ | 2, 4 | Blocos de flashcards, revisões e simulados ficam vazios até as Fases 5 e 6; nenhum número é fictício |
 | Personalização: nome da plataforma, cor de destaque, perfil, preferências de estudo | ✅ | 1 | Salvo na conta do claude.ai, em espaço privado |
 | Prompt de estudo salvo, editável, com histórico de versões | ✅ | 1 | Idem |
@@ -78,9 +79,15 @@ Requisitos: Node.js 20 ou mais recente.
 
 ```bash
 npm run dev          # http://localhost:5173 com um banco simulado (salvo no navegador)
-npm run build:teste  # dist-teste/index.html com o banco simulado, para testes automatizados
-npm run check        # verificação de tipos
+npm run check        # verificação de tipos (tsc) e de erros comuns (ESLint)
+npm run teste:e2e    # build de teste + testes de ponta a ponta com Playwright (tests/e2e/)
 ```
+
+Os testes de ponta a ponta (`tests/e2e/`) abrem `dist-teste/` num Chromium e percorrem cada fase: configurações,
+cursos e biblioteca, geração e leitura de apostilas. As amostras (`tests/e2e/amostras/`) são fictícias. Capturas de
+tela e arquivos baixados ficam em `tests/e2e/saida/` (fora do git). Rode um só com `node tests/e2e/rodar.cjs apostilas`.
+O Playwright precisa estar instalado (já vem nas sessões do Claude Code na nuvem; em outro computador:
+`npm i -D playwright && npx playwright install chromium`).
 
 O banco simulado (`src/platform/dev-shim.ts`) e a IA simulada (`src/platform/dev-sample.ts`, respostas fixas
 marcadas "TESTE LOCAL", só para testar o fluxo) existem apenas nesses dois modos; o build publicado não os contém.
@@ -115,9 +122,11 @@ src/
     library/ocr.ts      leitura de PDF escaneado e imagens pela IA
     preferences/        preferências do usuário
     navigation.ts       páginas e itens do menu
+    guia.ts             conteúdo da página "Como usar" (atualizar a cada fase)
     roadmap.ts          descrição e fase de cada área ainda não implementada
   styles/, fonts/       estilos e fontes (licença OFL)
 scripts/                build em arquivo único, pacote e restauração do código-fonte
+tests/e2e/              testes de ponta a ponta (Playwright) e amostras fictícias
 docs/                   arquitetura; modelo-de-dados-sql/ guarda o esquema relacional usado como referência
 ```
 

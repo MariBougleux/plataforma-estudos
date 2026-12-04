@@ -82,6 +82,8 @@ async function saveExtraction(id: string, t: ExtractedText & { numPages?: number
     iaPaginas: 0,
     atualizadoEm: nowIso(),
   });
+  // Apaga o arquivo anterior só depois de o material novo estar gravado.
+  await materiais.flush();
   if (old && old !== up?.id) void deleteAsset(old);
 }
 

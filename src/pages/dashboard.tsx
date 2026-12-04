@@ -242,7 +242,15 @@ export default function DashboardPage() {
 
         <div className="flex min-w-0 flex-col gap-6">
           <Card>
-            <CardHeader icon={<Sparkles className="size-4" />} title="Primeiros passos" />
+            <CardHeader
+              icon={<Sparkles className="size-4" />}
+              title="Primeiros passos"
+              action={
+                <a href={href("guia")} className="text-[12.5px] font-medium text-accent hover:underline">
+                  Como usar
+                </a>
+              }
+            />
             <SetupChecklist />
           </Card>
 

@@ -49,6 +49,8 @@ async function salvar(m: Material, texto: ExtractedText, completo: boolean, orig
     iaPaginas: texto.ia?.lidas.length ?? 0,
     atualizadoEm: nowIso(),
   });
+  // Apaga o arquivo anterior só depois de o material novo estar gravado.
+  await materiais.flush();
   if (old && old !== up.id) void deleteAsset(old);
 }
 

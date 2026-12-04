@@ -5,6 +5,7 @@ import {
   CircleHelp,
   GraduationCap,
   House,
+  LifeBuoy,
   Layers,
   Library,
   MessagesSquare,
@@ -63,8 +64,16 @@ export const SETTINGS_ITEM: NavItem = {
   phase: 1,
 };
 
+export const GUIDE_ITEM: NavItem = {
+  href: "guia",
+  label: "Como usar",
+  icon: LifeBuoy,
+  phase: 1,
+};
+
 export const ALL_NAV_ITEMS: NavItem[] = [
   ...NAV_GROUPS.flatMap((g) => g.items),
+  GUIDE_ITEM,
   SETTINGS_ITEM,
 ];
 
@@ -86,6 +95,7 @@ export const ROUTES = [
   "simulados",
   "caderno-de-erros",
   "desempenho",
+  "guia",
   "configuracoes",
 ] as const;
 export type RouteId = (typeof ROUTES)[number];

@@ -105,6 +105,8 @@ export function createCollection<T extends Entity>(opts: {
         ref = parent.collection(segments[i + 1]);
       }
       col = ref;
+      // Alterações feitas enquanto o banco ainda não tinha respondido: grava agora.
+      for (const [id, v] of [...overrides]) write(id, v);
       const timer = setTimeout(() => {
         if (!isLoaded) {
           lastError = "O banco de dados ainda não respondeu. Seus dados podem não estar atualizados.";

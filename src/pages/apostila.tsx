@@ -367,7 +367,10 @@ function Leitor({ a }: { a: Apostila }) {
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") (e.preventDefault(), ir(e.shiftKey ? -1 : 1));
+              if (e.key === "Enter") {
+                e.preventDefault();
+                ir(e.shiftKey ? -1 : 1);
+              }
               if (e.key === "Escape") setBusca("");
             }}
             placeholder="Buscar nesta apostila"

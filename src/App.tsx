@@ -18,6 +18,7 @@ import BuscaPage from "@/pages/busca";
 import EstudosIaPage from "@/pages/estudos-ia";
 import ApostilasPage from "@/pages/apostilas";
 import ApostilaPage from "@/pages/apostila";
+import GuiaPage from "@/pages/guia";
 import { apostilas } from "@/lib/apostila/store";
 
 /** Título da aba: nome do item aberto, ou da seção. */
@@ -78,6 +79,9 @@ export default function App() {
       break;
     case "apostila":
       page = <ApostilaPage key={route.id} id={route.id} />;
+      break;
+    case "guia":
+      page = <GuiaPage />;
       break;
     default:
       page = <PhasePlaceholder area={AREAS[route.page]} />;
