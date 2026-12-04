@@ -30,7 +30,7 @@ function Chip({ it, onAbrir, compacto }: { it: ItemAgenda; onAbrir: Abrir; compa
       type="button"
       onClick={() => onAbrir(it)}
       data-chip={it.key}
-      title={`${ROTULO_ITEM[it.tipo]}: ${it.titulo}`}
+      title={`${it.contexto || ROTULO_ITEM[it.tipo]}: ${it.titulo}`}
       className={cn(
         "flex w-full min-w-0 gap-1 rounded-lg px-1.5 text-left transition hover:brightness-[0.97] dark:hover:brightness-110",
         compacto ? "items-center py-0.5 text-[11.5px]" : "items-start py-1 text-[12.5px] leading-snug",
@@ -98,7 +98,7 @@ export function VisaoDia({ data, itens, livre, onAbrir, onNovo }: { data: string
                   )}
                 </span>
                 <span className={cn("mt-0.5 block text-[14.5px] font-medium text-text", it.concluido && "text-muted line-through")}>{it.titulo}</span>
-                {(it.disciplinaId || it.descricao) && <span className="block truncate text-[12.5px] text-muted">{[nome(it.disciplinaId), it.descricao.split("\n")[0]].filter(Boolean).join(" · ")}</span>}
+                {(it.disciplinaId || it.contexto || it.descricao) && <span className="block truncate text-[12.5px] text-muted">{[it.contexto || nome(it.disciplinaId), it.descricao.split("\n")[0]].filter(Boolean).join(" · ")}</span>}
               </button>
             </li>
           ))}

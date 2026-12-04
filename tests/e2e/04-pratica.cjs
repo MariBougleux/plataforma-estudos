@@ -241,7 +241,7 @@ module.exports = async ({ browser, url, saida: OUT, check, log }) => {
   await go("#configuracoes");
   const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 8000 }), p.getByRole("button", { name: /Exportar/ }).first().click()]);
   const j = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
-  check(j.formato === "plataforma-estudos/v6" && j.pratica.questoes.length === 5 && j.pratica.simulados.length >= 3 && j.pratica.cadernoDeErros.length >= 3, "exportação inclui a prática");
+  check(j.formato === "plataforma-estudos/v7" && j.pratica.questoes.length === 5 && j.pratica.simulados.length >= 3 && j.pratica.cadernoDeErros.length >= 3, "exportação inclui a prática");
 
   // Excluir questão: sai do banco e do caderno; histórico fica
   await p.goto(urlObjetiva);

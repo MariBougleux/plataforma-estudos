@@ -8,10 +8,23 @@ import { nowIso } from "@/lib/data/ids";
 import { conversas } from "@/lib/tutor/store";
 import { FONTES_TUTOR, LIMITES_TUTOR, type Conversa, type FontesTutor } from "@/lib/tutor/types";
 
-export function ConversaDialog({ conversa, disciplinaId = "", onClose, onCriada }: { conversa?: Conversa; disciplinaId?: string; onClose: () => void; onCriada?: (id: string) => void }) {
-  const [titulo, setTitulo] = useState(conversa?.titulo ?? "");
+export function ConversaDialog({
+  conversa,
+  disciplinaId = "",
+  inicial,
+  onClose,
+  onCriada,
+}: {
+  conversa?: Conversa;
+  disciplinaId?: string;
+  /** Valores iniciais de uma conversa nova (ex.: a partir de um projeto de pesquisa). */
+  inicial?: { titulo?: string; materialIds?: string[] };
+  onClose: () => void;
+  onCriada?: (id: string) => void;
+}) {
+  const [titulo, setTitulo] = useState(conversa?.titulo ?? inicial?.titulo ?? "");
   const [disc, setDisc] = useState(conversa?.disciplinaId ?? disciplinaId);
-  const [mats, setMats] = useState<string[]>(conversa?.materialIds ?? []);
+  const [mats, setMats] = useState<string[]>(conversa?.materialIds ?? inicial?.materialIds ?? []);
   const [fontes, setFontes] = useState<FontesTutor>(conversa?.fontes ?? "materiais-e-geral");
   const [extNome, setExtNome] = useState(conversa?.externaNome ?? "");
   const [extTexto, setExtTexto] = useState(conversa?.externaTexto ?? "");

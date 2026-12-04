@@ -70,7 +70,7 @@ module.exports = async ({ browser, url, saida: OUT, check, log }) => {
   await p.waitForFunction(() => document.querySelectorAll("[data-msg=tutor]").length === 1, null, { timeout: 15000 });
 
   const j = await exportar();
-  check(j.formato === "plataforma-estudos/v6", "exportação v6");
+  check(j.formato === "plataforma-estudos/v7", "exportação v7");
   const discId = j.academico.disciplinas[0].id;
   // Uma apostila com seção e grifo (como viria de outro backup), uma questão corrompida e uma versão do prompt.
   j.estudosComIa.apostilas.push({

@@ -12,8 +12,9 @@ import { erros, historicos, questoes, simulados } from "@/lib/pratica/store";
 import { baralhos, cartoes, dias } from "@/lib/flashcards/store";
 import { eventos, sessoes } from "@/lib/agenda/store";
 import { conversas } from "@/lib/tutor/store";
+import { atividades, ligas, projetos } from "@/lib/extra/store";
 
-const COLLECTIONS = { programas, periodos, disciplinas, professores, unidades, aulas, avaliacoes, materiais, apostilas, questoes, historicos, erros, simulados, baralhos, cartoes, dias, eventos, sessoes, conversas };
+const COLLECTIONS = { programas, periodos, disciplinas, professores, unidades, aulas, avaliacoes, materiais, apostilas, questoes, historicos, erros, simulados, baralhos, cartoes, dias, eventos, sessoes, conversas, ligas, projetos, atividades };
 
 export async function buildExport(prefs: Preferences, prompt: { active: number; versions: StudyPromptVersion[] }) {
   const cols = Object.values(COLLECTIONS);
@@ -34,10 +35,10 @@ export async function buildExport(prefs: Preferences, prompt: { active: number; 
     conteudoApostilas.push({ ...a, secoes, anotacoes, versoesAnteriores: versoes });
   }
   return {
-    formato: "plataforma-estudos/v6",
+    formato: "plataforma-estudos/v7",
     exportadoEm: new Date().toISOString(),
     observacao:
-      "Os arquivos enviados (PDF, imagens, vídeos) não estão neste arquivo; baixe cada um pela Biblioteca. Anotações, links, todos os cadastros, as apostilas (com seções, grifos e versões anteriores), o banco de questões, o histórico de respostas, os simulados, o caderno de erros, os flashcards (com a agenda do FSRS de cada cartão), o cronograma, o tempo de estudo e as conversas com o tutor estão incluídos. As imagens dos flashcards ficam só na plataforma.",
+      "Os arquivos enviados (PDF, imagens, vídeos) não estão neste arquivo; baixe cada um pela Biblioteca. Anotações, links, todos os cadastros, as apostilas (com seções, grifos e versões anteriores), o banco de questões, o histórico de respostas, os simulados, o caderno de erros, os flashcards (com a agenda do FSRS de cada cartão), o cronograma, o tempo de estudo, as conversas com o tutor, as ligas acadêmicas e os projetos de iniciação científica (com encontros, etapas, tarefas, leituras e anotações) estão incluídos. As imagens dos flashcards ficam só na plataforma.",
     preferencias: prefs,
     promptDeEstudo: { versaoAtiva: prompt.active, versoes: prompt.versions },
     academico: {
@@ -60,5 +61,6 @@ export async function buildExport(prefs: Preferences, prompt: { active: number; 
     flashcards: { baralhos: baralhos.all(), cartoes: cartoes.all(), diasDeRevisao: dias.all() },
     cronograma: { eventos: eventos.all(), sessoesDeEstudo: sessoes.all() },
     tutor: { conversas: conversas.all() },
+    extensaoEPesquisa: { ligas: ligas.all(), projetos: projetos.all(), atividades: atividades.all() },
   };
 }

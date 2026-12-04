@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from "react";
 import { DEFAULT_ROUTE, ROUTES, type RouteId } from "./navigation";
 
-export const DETAIL_KINDS = ["periodo", "disciplina", "material", "apostila", "questao", "simulado", "baralho"] as const;
+export const DETAIL_KINDS = ["periodo", "disciplina", "material", "apostila", "questao", "simulado", "baralho", "liga", "projeto"] as const;
 export type DetailKind = (typeof DETAIL_KINDS)[number];
 
 export type Route = { page: RouteId; id?: undefined } | { page: DetailKind; id: string };
@@ -20,6 +20,8 @@ const SECTION: Record<DetailKind, RouteId> = {
   questao: "questoes",
   simulado: "simulados",
   baralho: "flashcards",
+  liga: "ligas",
+  projeto: "pesquisa",
 };
 
 /** Páginas fora do menu, destacadas na seção a que pertencem. */

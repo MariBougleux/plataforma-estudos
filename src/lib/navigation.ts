@@ -3,6 +3,7 @@ import {
   CalendarDays,
   ChartNoAxesCombined,
   CircleHelp,
+  FlaskConical,
   GraduationCap,
   House,
   LifeBuoy,
@@ -14,6 +15,7 @@ import {
   Settings,
   Sparkles,
   Timer,
+  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -53,6 +55,13 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "simulados", label: "Simulados", icon: Timer, phase: 5 },
       { href: "caderno-de-erros", label: "Caderno de erros", icon: NotebookPen, phase: 5 },
       { href: "desempenho", label: "Desempenho", icon: ChartNoAxesCombined, phase: 7 },
+    ],
+  },
+  {
+    title: "Extensão e pesquisa",
+    items: [
+      { href: "ligas", label: "Ligas acadêmicas", icon: UsersRound, phase: 9 },
+      { href: "pesquisa", label: "Iniciação científica", icon: FlaskConical, phase: 9 },
     ],
   },
 ];
@@ -96,6 +105,8 @@ export const ROUTES = [
   "simulados",
   "caderno-de-erros",
   "desempenho",
+  "ligas",
+  "pesquisa",
   "guia",
   "configuracoes",
 ] as const;

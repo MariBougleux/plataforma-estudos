@@ -29,7 +29,10 @@ import RevisaoPage from "@/pages/revisao";
 import CronogramaPage from "@/pages/cronograma";
 import DesempenhoPage from "@/pages/desempenho";
 import TutorPage from "@/pages/tutor";
+import { LigasPage, LigaPage } from "@/pages/ligas";
+import { PesquisaPage, ProjetoPage } from "@/pages/pesquisa";
 import { baralhos } from "@/lib/flashcards/store";
+import { ligas, projetos } from "@/lib/extra/store";
 import { apostilas } from "@/lib/apostila/store";
 import { questoes, simulados } from "@/lib/pratica/store";
 import { resumoTexto } from "@/lib/pratica/navegar";
@@ -43,6 +46,8 @@ function usePageTitle(route: Route): string | null {
   const q = questoes.useItem(route.page === "questao" ? route.id : undefined);
   const sim = simulados.useItem(route.page === "simulado" ? route.id : undefined);
   const bar = baralhos.useItem(route.page === "baralho" ? route.id : undefined);
+  const liga = ligas.useItem(route.page === "liga" ? route.id : undefined);
+  const proj = projetos.useItem(route.page === "projeto" ? route.id : undefined);
   if (route.id === undefined) return route.page === "inicio" ? null : ROUTE_TITLES[route.page];
   switch (route.page) {
     case "periodo":
@@ -59,6 +64,10 @@ function usePageTitle(route: Route): string | null {
       return sim?.titulo ?? "Simulado";
     case "baralho":
       return bar?.nome ?? "Baralho";
+    case "liga":
+      return liga?.nome ?? "Liga";
+    case "projeto":
+      return proj?.titulo ?? "Iniciação científica";
   }
 }
 
@@ -146,6 +155,18 @@ export default function App() {
       break;
     case "tutor":
       page = <TutorPage />;
+      break;
+    case "ligas":
+      page = <LigasPage />;
+      break;
+    case "liga":
+      page = <LigaPage key={route.id} id={route.id} />;
+      break;
+    case "pesquisa":
+      page = <PesquisaPage />;
+      break;
+    case "projeto":
+      page = <ProjetoPage key={route.id} id={route.id} />;
       break;
     default:
       page = <DashboardPage />;

@@ -15,3 +15,15 @@ export function takePedidoTutor(): PedidoAberto | null {
   pendente = null;
   return p;
 }
+
+let conversaPendente = "";
+/** Abre o tutor já numa conversa (ex.: criada a partir de um projeto de pesquisa). */
+export function abrirConversa(id: string) {
+  conversaPendente = id;
+  navigate(href("tutor"));
+}
+export function takeConversaPendente(): string {
+  const id = conversaPendente;
+  conversaPendente = "";
+  return id;
+}

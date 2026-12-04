@@ -177,7 +177,7 @@ module.exports = async ({ browser, url, saida: OUT, check, log }) => {
   await go("#configuracoes");
   const [down] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: /Exportar/ }).first().click()]);
   const j = JSON.parse(require("fs").readFileSync(await down.path(), "utf8"));
-  check(j.formato === "plataforma-estudos/v6" && j.tutor?.conversas?.length === 1 && j.tutor.conversas[0].mensagens.length === 4, "exportação inclui as conversas do tutor");
+  check(j.formato === "plataforma-estudos/v7" && j.tutor?.conversas?.length === 1 && j.tutor.conversas[0].mensagens.length === 4, "exportação inclui as conversas do tutor");
 
   // Celular (mesmos dados)
   await p.setViewportSize({ width: 390, height: 844 });

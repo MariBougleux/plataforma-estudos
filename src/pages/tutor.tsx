@@ -19,7 +19,7 @@ import { disciplinas } from "@/lib/academic/store";
 import { nowIso } from "@/lib/data/ids";
 import { formatDateTime } from "@/lib/dates";
 import { perguntarAoTutor } from "@/lib/tutor/ia";
-import { takePedidoTutor, type PedidoAberto } from "@/lib/tutor/navegar";
+import { takeConversaPendente, takePedidoTutor, type PedidoAberto } from "@/lib/tutor/navegar";
 import { acrescentar, conversaCheia, conversas, tituloDe } from "@/lib/tutor/store";
 import { FONTES_TUTOR, LIMITES_TUTOR, MODOS_TUTOR, MODO_TUTOR, type Conversa, type ModoTutor } from "@/lib/tutor/types";
 import { cn } from "@/lib/utils";
@@ -32,7 +32,7 @@ export default function TutorPage() {
   const lista = conversas.useAll();
   const [pedido, setPedido] = useState<PedidoAberto | null>(() => takePedidoTutor());
   // Vindo de outra página com uma pergunta pronta: abre uma conversa nova para ela.
-  const [atualId, setAtualIdState] = useState(pedido ? "" : ultima);
+  const [atualId, setAtualIdState] = useState(() => (pedido ? "" : takeConversaPendente() || ultima));
   const [nova, setNova] = useState<{ disciplinaId: string } | null>(pedido ? { disciplinaId: pedido.disciplinaId } : null);
   const atual = conversas.useItem(atualId || undefined);
   const setAtual = (id: string) => ((ultima = id), setAtualIdState(id));

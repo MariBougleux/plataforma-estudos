@@ -1,6 +1,6 @@
 /** Detalhes de um item do calendário e o que dá para fazer com ele. */
 import { useState } from "react";
-import { BookOpen, Check, Layers, Pencil, Play, Trash2 } from "lucide-react";
+import { BookOpen, Check, FlaskConical, Layers, Pencil, Play, Trash2, UsersRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
@@ -50,6 +50,11 @@ export function ItemDialog({ item, onClose }: { item: ItemAgenda; onClose: () =>
               {disc.nome}
             </a>
           )}
+          {f.tipo === "extra" && item.contexto && (
+            <a href={href(f.origem, f.origemId)} className="text-[13px] text-accent hover:underline">
+              {item.contexto}
+            </a>
+          )}
           {ev?.repetirSemanal && <span className="text-[12.5px] text-muted">Toda semana{ev.repetirAte ? ` até ${ev.repetirAte.split("-").reverse().join("/")}` : ""}</span>}
           {item.concluido && (
             <span className="inline-flex items-center gap-1 text-[12.5px] font-medium text-salvia">
@@ -87,6 +92,12 @@ export function ItemDialog({ item, onClose }: { item: ItemAgenda; onClose: () =>
               <Pencil className="size-4" aria-hidden /> Editar
             </Button>
           )}
+          {f.tipo === "extra" && (
+            <ButtonLink variant="ghost" href={href(f.origem, f.origemId)}>
+              {f.origem === "liga" ? <UsersRound className="size-4" aria-hidden /> : <FlaskConical className="size-4" aria-hidden />}
+              {f.origem === "liga" ? "Abrir a liga" : "Abrir o projeto"}
+            </ButtonLink>
+          )}
           {(f.tipo === "aula" || f.tipo === "avaliacao") && item.disciplinaId && (
             <ButtonLink variant="ghost" href={href("disciplina", item.disciplinaId)}>
               <BookOpen className="size-4" aria-hidden /> Abrir a disciplina
@@ -112,6 +123,7 @@ export function ItemDialog({ item, onClose }: { item: ItemAgenda; onClose: () =>
             )}
           </div>
         )}
+        {f.tipo === "extra" && <p className="text-[12.5px] text-muted">Presença, carga horária, edição e exclusão ficam na página {f.origem === "liga" ? "da liga" : "do projeto"}.</p>}
         {f.tipo === "avaliacao" && <p className="text-[12.5px] text-muted">Nota, peso e exclusão ficam na página da disciplina, aba Avaliações.</p>}
       </div>
     </Dialog>

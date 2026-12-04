@@ -19,6 +19,7 @@ import { todayLocal } from "@/lib/data/ids";
 import { localDateOf } from "@/lib/dates";
 import { diaCurto, diaDaSemana, diaPorExtenso, duracaoTexto, fimDoMes, gradeDoMes, inicioDaSemana, nomeDoMes, somarDias, somarMeses } from "@/lib/agenda/datas";
 import { itensDoPeriodo, porDia } from "@/lib/agenda/ocorrencias";
+import { useAtividadesComContexto } from "@/lib/extra/store";
 import { eventos, sessoes } from "@/lib/agenda/store";
 import { ROTULO_ITEM, type ItemAgenda, type TipoItem } from "@/lib/agenda/types";
 import { novosRestantesHoje } from "@/lib/flashcards/fila";
@@ -62,6 +63,7 @@ export default function CronogramaPage() {
   const diaHoje = useDiaDeHoje();
   const sess = sessoes.useAll();
   disciplinas.useAll();
+  const extras = useAtividadesComContexto();
 
   const [de, ate] = useMemo<[string, string]>(() => {
     if (visao === "dia") return [data, data];
@@ -81,12 +83,13 @@ export default function CronogramaPage() {
         cartoes: disc ? cards.filter((c) => decksDoDisc.has(c.baralhoId)) : cards,
         diasFlash: dFlash,
         novosRestantes: novosRestantesHoje(prefs.flashNovosPorDia, diaHoje),
+        atividades: disc ? [] : extras,
       },
       de,
       ate,
     );
     return disc ? lista.map((i) => (i.tipo === "flashcards" ? { ...i, disciplinaId: disc } : i)) : lista;
-  }, [disc, evs, avs, lessons, decks, cards, dFlash, diaHoje, prefs.flashNovosPorDia, de, ate]);
+  }, [disc, evs, avs, lessons, decks, cards, dFlash, diaHoje, prefs.flashNovosPorDia, extras, de, ate]);
   const mapa = useMemo(() => porDia(itens), [itens]);
   const livre = (d: string) => prefs.disponibilidade[diaDaSemana(d)] ?? 0;
 

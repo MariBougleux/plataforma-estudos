@@ -34,6 +34,7 @@ import { erros, simulados } from "@/lib/pratica/store";
 import { contar, novosRestantesHoje } from "@/lib/flashcards/fila";
 import { cartoes, dias as diasFlash, useDiaDeHoje } from "@/lib/flashcards/store";
 import { itensDoPeriodo } from "@/lib/agenda/ocorrencias";
+import { useAtividadesComContexto } from "@/lib/extra/store";
 import { eventos, sessoes } from "@/lib/agenda/store";
 import { ROTULO_ITEM } from "@/lib/agenda/types";
 import { duracaoTexto } from "@/lib/agenda/datas";
@@ -71,6 +72,7 @@ export default function DashboardPage() {
   const evs = eventos.useAll();
   const sess = sessoes.useAll();
   const dFlash = diasFlash.useAll();
+  const extras = useAtividadesComContexto();
   const finalizados = sims.filter((x) => x.status === "finalizado" && x.resultado);
   const ultimosFinalizados = [...finalizados].sort((a, b) => b.finalizadoEm.localeCompare(a.finalizadoEm)).slice(0, 5);
   const mediaSimulados = ultimosFinalizados.length ? Math.round(ultimosFinalizados.reduce((n, x) => n + (x.resultado?.nota ?? 0), 0) / ultimosFinalizados.length) : null;
@@ -84,7 +86,7 @@ export default function DashboardPage() {
   const pendingWork = [...overdue(assessments, workKinds), ...upcoming(assessments, workKinds)];
   const today = todayLocal();
   const itensHoje = itensDoPeriodo(
-    { eventos: evs, avaliacoes: assessments, aulas: lessons, cartoes: todosCartoes, diasFlash: dFlash, novosRestantes: novosRestantesHoje(prefs.flashNovosPorDia, diaFlash) },
+    { eventos: evs, avaliacoes: assessments, aulas: lessons, cartoes: todosCartoes, diasFlash: dFlash, novosRestantes: novosRestantesHoje(prefs.flashNovosPorDia, diaFlash), atividades: extras },
     today,
     today,
     today,
@@ -251,9 +253,9 @@ export default function DashboardPage() {
                 {itensHoje.slice(0, 8).map((it) => (
                   <TodayItem
                     key={it.key}
-                    href={it.fonte.tipo === "flashcards" ? href("flashcards") : href("cronograma")}
+                    href={it.fonte.tipo === "flashcards" ? href("flashcards") : it.fonte.tipo === "extra" ? href(it.fonte.origem, it.fonte.origemId) : href("cronograma")}
                     label={`${ROTULO_ITEM[it.tipo]}: ${it.titulo}`}
-                    sub={[it.hora || (it.duracao ? duracaoTexto(it.duracao) : ""), discs.find((d) => d.id === it.disciplinaId)?.nome].filter(Boolean).join(" · ")}
+                    sub={[it.hora || (it.duracao ? duracaoTexto(it.duracao) : ""), it.contexto || discs.find((d) => d.id === it.disciplinaId)?.nome].filter(Boolean).join(" · ")}
                     feito={it.concluido}
                   />
                 ))}

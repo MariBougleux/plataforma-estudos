@@ -1,5 +1,5 @@
 /**
- * Importação de um backup exportado pela plataforma (formatos v1 a v6).
+ * Importação de um backup exportado pela plataforma (formatos v1 a v7).
  *
  * - Cada item passa pela mesma validação de quando é criado na plataforma
  *   (o `sanitize` de cada coleção); o que não passa é contado e ignorado.
@@ -17,11 +17,12 @@ import { erros, historicos, questoes, simulados } from "@/lib/pratica/store";
 import { baralhos, cartoes, dias } from "@/lib/flashcards/store";
 import { eventos, sessoes } from "@/lib/agenda/store";
 import { conversas } from "@/lib/tutor/store";
+import { atividades, ligas, projetos } from "@/lib/extra/store";
 import { sanitizePreferences, updatePreferences } from "@/lib/preferences/store";
 import { activateStudyPromptVersion, getStudyPromptVersions, saveStudyPrompt, whenStudyPromptReady, BUILT_IN_PROMPT_VERSIONS, MAX_PROMPT_CHARS } from "@/lib/ai/study-prompt-store";
 import { getAssets } from "@/platform/assets";
 
-export const FORMATO_ATUAL = 6;
+export const FORMATO_ATUAL = 7;
 export const MAX_BACKUP_BYTES = 60 * 1024 * 1024;
 const ID_OK = /^[A-Za-z0-9_-]{1,64}$/;
 
@@ -59,6 +60,7 @@ export function lerBackup(texto: string): PlanoImportacao {
   const prat = obj(j.pratica);
   const flash = obj(j.flashcards);
   const crono = obj(j.cronograma);
+  const ext = obj(j.extensaoEPesquisa);
   const partes: Parte[] = [
     { chave: "cursos", rotulo: "Cursos", col: programas as unknown as Col, itens: arr(acad.cursos) },
     { chave: "periodos", rotulo: "Semestres", col: periodos as unknown as Col, itens: arr(acad.periodos) },
@@ -78,6 +80,9 @@ export function lerBackup(texto: string): PlanoImportacao {
     { chave: "eventos", rotulo: "Compromissos do cronograma", col: eventos as unknown as Col, itens: arr(crono.eventos) },
     { chave: "sessoes", rotulo: "Registros de tempo de estudo", col: sessoes as unknown as Col, itens: arr(crono.sessoesDeEstudo) },
     { chave: "conversas", rotulo: "Conversas com o tutor", col: conversas as unknown as Col, itens: arr(obj(j.tutor).conversas) },
+    { chave: "ligas", rotulo: "Ligas acadêmicas", col: ligas as unknown as Col, itens: arr(ext.ligas) },
+    { chave: "projetos", rotulo: "Projetos de iniciação científica", col: projetos as unknown as Col, itens: arr(ext.projetos) },
+    { chave: "atividades", rotulo: "Atividades de ligas e pesquisa", col: atividades as unknown as Col, itens: arr(ext.atividades) },
   ];
   const listaApostilas = arr(obj(j.estudosComIa).apostilas);
 

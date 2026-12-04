@@ -301,7 +301,7 @@ function DataSection() {
             <p className="text-[13.5px] font-medium text-text">Exportar dados</p>
             <p className="text-[12.5px] text-muted">
               Cursos, disciplinas, aulas, avaliações, materiais (com anotações e links), apostilas, questões, simulados, caderno de erros,
-              flashcards, cronograma, tempo de estudo, conversas do tutor, preferências e todas as versões do prompt. Os arquivos enviados não
+              flashcards, cronograma, tempo de estudo, conversas do tutor, ligas acadêmicas, iniciação científica, preferências e todas as versões do prompt. Os arquivos enviados não
               entram: baixe cada um pela Biblioteca.
             </p>
             {exportMsg && (

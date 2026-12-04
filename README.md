@@ -24,14 +24,13 @@ Legenda: ✅ operacional · 🔌 depende de configuração externa · 🛠️ a 
 | Personalização: nome da plataforma, cor de destaque, perfil, preferências de estudo | ✅ | 1 | Salvo na conta do claude.ai, em espaço privado |
 | Prompt de estudo salvo, editável, com histórico de versões | ✅ | 1 | Idem |
 | Indicador de salvamento e aviso quando nada está sendo salvo | ✅ | 1 | |
-| Exportação de dados (JSON) | ✅ | 2, 4, 5, 6 | Todos os cadastros, materiais (com anotações e links), preferências, prompt, apostilas (seções, grifos, notas e versões anteriores), banco de questões, histórico de respostas, simulados, caderno de erros, flashcards (com a agenda do FSRS), cronograma e tempo de estudo (formato `plataforma-estudos/v5`). Os arquivos enviados e as imagens dos flashcards não entram |
+| Exportação de dados (JSON) | ✅ | 2, 4, 5, 6, 7, 9 | Todos os cadastros, materiais (com anotações e links), preferências, prompt, apostilas (seções, grifos, notas e versões anteriores), banco de questões, histórico de respostas, simulados, caderno de erros, flashcards (com a agenda do FSRS), cronograma, tempo de estudo, conversas do tutor, ligas acadêmicas e iniciação científica (formato `plataforma-estudos/v7`). Os arquivos enviados e as imagens dos flashcards não entram |
 | Cursos (graduação, residência, especialização, concurso…), semestres, disciplinas (cor, ícone, arquivamento), professores, unidades, aulas (status de estudo), avaliações (notas, média ponderada) | ✅ | 2 | Banco do artifact, sem limite de quantidade além do limite do banco (25 mil registros) |
 | Biblioteca: envio de PDF, imagens, vídeos, textos, Word e PowerPoint; links e anotações; etiquetas, favoritos, filtros | ✅ | 2 | Arquivos de até 20 MB. De Word e PowerPoint só o texto é guardado (o claude.ai não aceita esses formatos) |
 | Leitor de PDF, imagens e vídeos dentro da plataforma; texto de Word/PowerPoint por página/slide | ✅ | 2 | |
 | Extração do texto dos arquivos para a busca | ✅ | 2 | PDFs escaneados (só imagem) ficam marcados "sem texto" até serem lidos pela IA |
 | Leitura de PDF escaneado e de imagens (fotos de caderno, prints) pela IA | ✅ | 4 | Página por página, em lotes; salva a cada lote e continua de onde parou. Pode haver erros de leitura: o texto fica marcado "lido pela IA" |
-| Busca em toda a plataforma, sem diferença de acentos, com trechos e página do PDF | ✅ | 2, 4, 5, 6 | Busca também no texto dos arquivos, nas seções das apostilas, nas questões e nos flashcards |
-| Importar um backup exportado | 🛠️ | 8 | |
+| Busca em toda a plataforma, sem diferença de acentos, com trechos e página do PDF | ✅ | 2, 4, 5, 6 | Busca também no texto dos arquivos, nas seções das apostilas, nas questões, nos flashcards, nas ligas e nos projetos de pesquisa |
 | Geração de estudos por IA em etapas com o prompt de estudo (itens 1 a 14 e materiais extras), escolha dos materiais e do que gerar, progresso, pausa, "parar agora" e retomada | ✅ | 4 | Usa o Claude da própria conta (autorização do claude.ai na primeira vez), sem chave de API. Só avança com a aba aberta; o texto parcial de uma etapa interrompida não é guardado |
 | Separação entre conteúdo dos materiais (com arquivo e página) e conteúdo complementar | ✅ | 4 | A IA não acessa a internet: o complementar e a "Atualização científica" saem marcados como não verificados |
 | Apostilas interativas: sumário, tabelas, quadros de destaque, diagramas (Mermaid), grifos em 4 cores, notas, favoritos, seções estudadas, "continuar de onde parou", busca dentro da apostila | ✅ | 4 | Grifos precisam de navegador com CSS Highlight API (Chrome/Edge 105+, Safari 17.2+, Firefox 140+) |
@@ -50,9 +49,12 @@ Legenda: ✅ operacional · 🔌 depende de configuração externa · 🛠️ a 
 | Planejador de estudos: tempo disponível por dia da semana, revisões 7, 3 e 1 dia antes das provas, simulado 2 dias antes, aulas a estudar, seções de apostila, caderno de erros e assuntos fracos; prévia com o motivo de cada bloco e avisos do que não coube; refazer sem duplicar | ✅ | 6 | Regras fixas (sem IA): o mesmo cenário sempre dá o mesmo plano |
 | Desempenho: acertos geral, por disciplina e por assunto, evolução por dia/semana, tempo de estudo, questões respondidas, flashcards revisados, assuntos com mais dificuldade, erros pendentes, cartões mais esquecidos, progresso das apostilas e histórico de simulados; filtro por período e disciplina; cada gráfico tem tabela | ✅ | 7 | Só números registrados na plataforma; sem dados, aparece estado vazio |
 | Tutor: conversas salvas por disciplina, com materiais escolhidos; modos dúvida, explicação, exemplos, caso clínico (fictício), corrigir resposta discursiva, explicar erro, exercícios personalizados, estratégia e lacunas (estes três usam o desempenho real); fontes "só os materiais" ou "materiais e conhecimento geral" (complementar identificado); fonte externa colada pela estudante; "Perguntar ao tutor" no caderno de erros | ✅ | 7 | Sem acesso à internet: fonte externa só a que for colada. A IA não guarda memória entre perguntas: cada pergunta leva as últimas mensagens da conversa |
-| Importação de backup: prévia do conteúdo, manter ou substituir os itens que já existem, nada apagado nem duplicado, apostilas com seções, grifos e versões, prompt de estudo e preferências opcionais; aviso de materiais cujo arquivo não está mais guardado | ✅ | 8 | Aceita os backups de todas as versões (formatos v1 a v6) |
+| Importação de backup: prévia do conteúdo, manter ou substituir os itens que já existem, nada apagado nem duplicado, apostilas com seções, grifos e versões, prompt de estudo e preferências opcionais; aviso de materiais cujo arquivo não está mais guardado | ✅ | 8 | Aceita os backups de todas as versões (formatos v1 a v7) |
 | Tela de erro por página (uma falha numa página não derruba a plataforma), foco preso dentro das janelas abertas, contraste das cores revisado (WCAG AA) | ✅ | 8 | Verificado com axe-core em 20 páginas, nos temas claro e escuro |
-| Testes de ponta a ponta (7 conjuntos), checagem de rolagem lateral no celular em todas as páginas, revisão de segurança e das bibliotecas | ✅ | 8 | `npm run teste:e2e`; `npm audit` sem vulnerabilidades |
+| Testes de ponta a ponta (8 conjuntos), checagem de rolagem lateral no celular em todas as páginas, revisão de segurança e das bibliotecas | ✅ | 8 | `npm run teste:e2e`; `npm audit` sem vulnerabilidades |
+| Ligas acadêmicas: cada liga com sigla, cargo (membro, diretoria, presidência…), ingresso e término previsto; encontros (reuniões, aulas, eventos, ações) que podem se repetir toda semana; presença (fui / não fui); carga horária somada das presenças; tarefas com prazo; anotações | ✅ | 9 | A carga horária é a registrada pela estudante, não um certificado. O cronômetro de estudo não conta tempo de liga |
+| Iniciação científica: projeto com orientação, coorientação, modalidade, período, situação e comitê de ética; etapas e prazos, reuniões, tarefas, leituras (link e fichamento), diário de pesquisa; materiais da Biblioteca ligados ao projeto e conversa com o tutor sobre eles | ✅ | 9 | Não guardar dados de participantes da pesquisa. Conversar com o tutor depende da IA configurada |
+| Encontros, etapas e reuniões de ligas e pesquisa no cronograma e no "Hoje" do painel, com o nome da liga ou do projeto; concluir pelo cronograma | ✅ | 9 | Editados na página da liga ou do projeto. O filtro por disciplina do cronograma os esconde |
 
 Nenhum item depende hoje de configuração externa (🔌). A IA usa o limite de uso do plano do claude.ai de quem está
 usando: quando ele acaba, a geração pausa com um aviso e continua depois, do ponto onde parou.
@@ -121,6 +123,7 @@ src/
     pratica/            questão (enunciado, alternativas, gabarito), responder, formulário, gerar com IA, importar
     flashcards/         face do cartão, formulários de baralho e cartão, gerar com IA, importar das apostilas
     agenda/             visualizações do calendário, compromisso, detalhes do item, cronômetro, planejador
+    extra/              ligas e pesquisa: formulário de atividade e listas (encontros, etapas, tarefas, leituras, anotações)
     dashboard/          blocos do painel inicial
     settings/           tela de configurações e editor do prompt
   pages/                páginas implementadas
@@ -137,6 +140,7 @@ src/
     pratica/            banco de questões, histórico, simulados, caderno de erros, importação das apostilas, IA
     flashcards/         baralhos, cartões, FSRS (ts-fsrs), fila do dia, imagens, importação, IA
     agenda/             compromissos, sessões de estudo, datas, ocorrências no calendário, planejador
+    extra/              ligas acadêmicas, projetos de iniciação científica e suas atividades
     preferences/        preferências do usuário
     navigation.ts       páginas e itens do menu
     guia.ts             conteúdo da página "Como usar" (atualizar a cada fase)

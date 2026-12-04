@@ -61,7 +61,7 @@ export type SessaoEstudo = {
 };
 
 /** Tudo o que aparece no calendário, venha de onde vier. */
-export type TipoItem = TipoEvento | "prova" | "trabalho" | "seminario" | "atividade" | "avaliacao" | "flashcards";
+export type TipoItem = TipoEvento | "prova" | "trabalho" | "seminario" | "atividade" | "avaliacao" | "flashcards" | "liga" | "pesquisa";
 
 export const TOM_ITEM: Record<TipoItem, Tone> = {
   prova: "rosa",
@@ -77,6 +77,8 @@ export const TOM_ITEM: Record<TipoItem, Tone> = {
   prazo: "bege",
   outro: "bege",
   flashcards: "rosa",
+  liga: "salvia",
+  pesquisa: "lilas",
 };
 
 export const ROTULO_ITEM: Record<TipoItem, string> = {
@@ -87,6 +89,8 @@ export const ROTULO_ITEM: Record<TipoItem, string> = {
   atividade: "Atividade",
   avaliacao: "Avaliação",
   flashcards: "Flashcards",
+  liga: "Liga acadêmica",
+  pesquisa: "Iniciação científica",
 };
 
 export type ItemAgenda = {
@@ -99,5 +103,12 @@ export type ItemAgenda = {
   disciplinaId: string;
   descricao: string;
   concluido: boolean;
-  fonte: { tipo: "evento"; evento: Evento } | { tipo: "avaliacao"; id: string } | { tipo: "aula"; id: string } | { tipo: "flashcards"; quantidade: number };
+  /** De onde vem, quando não é uma disciplina (ex.: o nome da liga). */
+  contexto?: string;
+  fonte:
+    | { tipo: "evento"; evento: Evento }
+    | { tipo: "avaliacao"; id: string }
+    | { tipo: "aula"; id: string }
+    | { tipo: "flashcards"; quantidade: number }
+    | { tipo: "extra"; id: string; origem: "liga" | "projeto"; origemId: string };
 };

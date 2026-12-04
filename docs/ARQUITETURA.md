@@ -120,7 +120,8 @@ Mermaid (texto que vira diagrama).
 
 Cada página é uma âncora. Implementadas até agora: início, cursos, período, disciplina, biblioteca, material,
 busca, estudos com IA, apostilas, apostila, banco de questões, questão, simulados, simulado, caderno de erros,
-flashcards, baralho, revisão, cronograma, como usar e configurações.
+flashcards, baralho, revisão, cronograma, desempenho, tutor, ligas acadêmicas, liga, iniciação científica,
+projeto, como usar e configurações.
 
 | Área | Âncora | Dentro da página |
 |---|---|---|
@@ -145,6 +146,10 @@ flashcards, baralho, revisão, cronograma, como usar e configurações.
 | Cronograma | `#cronograma` | cronômetro e meta do dia; dia/semana/mês com filtro por disciplina; novo compromisso; detalhes de cada item; planejador |
 | Desempenho | `#desempenho` | período e disciplina; indicadores, gráficos (com tabela), por disciplina, por assunto, dificuldades, apostilas, simulados |
 | Tutor | `#tutor` | lista de conversas e conversa aberta; nova conversa/ajustar (disciplina, materiais, fontes, fonte externa); modo de ajuda |
+| Ligas acadêmicas | `#ligas` | ligas com cargo, próximo encontro e carga horária; total de horas |
+| Liga | `#liga-<id>` | cargo e período; resumo (carga horária, presença, tarefas); abas Encontros, Tarefas, Anotações; editar, excluir |
+| Iniciação científica | `#pesquisa` | projetos com situação, orientação, próxima etapa e leituras |
+| Projeto | `#projeto-<id>` | ficha (tema, orientação, modalidade, comitê de ética, objetivo); abas Etapas e prazos, Reuniões, Tarefas, Leituras, Diário de pesquisa, Materiais (com o tutor) |
 | Configurações | `#configuracoes` | perfil, aparência, estudo, IA, dados |
 
 ## 3. Dados
@@ -170,6 +175,9 @@ são documentos, ímpar são coleções).
 | `agenda/eventos` | compromissos: tipo, título, data, hora, duração, disciplina, repetição semanal (até, dias pulados), ocorrências concluídas, origem (manual ou planejador) e motivo | 6 ✅ |
 | `agenda/sessoes` | tempo de estudo: início, fim (vazio = cronômetro rodando), minutos, disciplina, compromisso, descrição, origem (cronômetro ou manual) | 6 ✅ |
 | `tutor/conversas` | conversas do tutor, um documento cada: título, disciplina, materiais, política de fontes, fonte externa colada (até 40.000 caracteres) e mensagens (até 200, ou cerca de 180.000 caracteres; depois disso, conversa nova) | 7 ✅ |
+| `extra/ligas` | ligas acadêmicas: nome, sigla, cargo (ou outro cargo), ingresso, término previsto, situação, descrição | 9 ✅ |
+| `extra/projetos` | projetos de iniciação científica: título, tema, orientação, coorientação, modalidade, início, término, situação, comitê de ética, objetivo, descrição, materiais da Biblioteca | 9 ✅ |
+| `extra/atividades` | atividades de uma liga ou projeto (`origem` + `origemId`): tipo (reunião, aula, evento, ação, etapa, coleta, apresentação, tarefa, leitura, anotação), título, data, hora, duração, local, descrição, concluída, presença, carga horária, link (só https). Excluir a liga ou o projeto exclui as suas atividades | 9 ✅ |
 
 O esquema relacional feito antes (38 tabelas, em `docs/modelo-de-dados-sql/`) continua como referência dos campos
 de cada entidade.
@@ -256,6 +264,7 @@ Nenhum. Tudo roda no claude.ai: hospedagem, banco, arquivos e IA.
 | 6 | Flashcards (FSRS), cronograma e planejador | ✅ |
 | 7 | Desempenho e tutor | ✅ |
 | 8 | Testes, segurança, responsividade, acessibilidade, importação de backup | ✅ |
+| 9 | Ligas acadêmicas e iniciação científica (com cronograma, busca e backup v7) | ✅ |
 
 ## 9. Qualidade e segurança
 

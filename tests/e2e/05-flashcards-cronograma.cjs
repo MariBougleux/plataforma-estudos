@@ -318,7 +318,7 @@ module.exports = async ({ browser, url, saida: OUT, check, log }) => {
   const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 8000 }), p.getByRole("button", { name: /Exportar/ }).first().click()]);
   const j = JSON.parse(require("fs").readFileSync(await dl.path(), "utf8"));
   check(
-    j.formato === "plataforma-estudos/v6" &&
+    j.formato === "plataforma-estudos/v7" &&
       j.flashcards.baralhos.length >= 1 &&
       j.flashcards.cartoes.length >= 7 &&
       j.flashcards.cartoes.every((c) => c.agenda && typeof c.agenda.due === "string") &&

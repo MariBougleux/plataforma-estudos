@@ -25,6 +25,8 @@ import { baralhos, cartoes } from "@/lib/flashcards/store";
 import { questoes } from "@/lib/pratica/store";
 import { resumoTexto } from "@/lib/pratica/navegar";
 import { TIPO_QUESTAO_LABEL } from "@/lib/pratica/types";
+import { atividades, ligas, projetos } from "@/lib/extra/store";
+import { TIPO_ATIVIDADE_LABEL } from "@/lib/extra/types";
 
 /** A última busca continua aqui ao voltar de um resultado. */
 let lastQuery = "";
@@ -140,6 +142,9 @@ export default function BuscaPage() {
   const qs = questoes.useAll();
   const decks = baralhos.useAll();
   const cards = cartoes.useAll();
+  const ls = ligas.useAll();
+  const pjs = projetos.useAll();
+  const ats = atividades.useAll();
   const pending = pendingMat + pendingAp;
 
   useEffect(() => {
@@ -313,6 +318,33 @@ export default function BuscaPage() {
       ],
     );
 
+    const origemNome = new Map([...ls.map((l) => [`liga:${l.id}`, l.sigla || l.nome] as const), ...pjs.map((p) => [`projeto:${p.id}`, p.titulo] as const)]);
+    add(
+      "Ligas e iniciação científica",
+      [
+        ...ls
+          .filter((l) => match(l.nome, l.sigla, l.descricao, l.papelOutro))
+          .map((l) => ({ key: l.id, title: l.nome, href: href("liga", l.id), meta: ["Liga acadêmica", l.sigla].filter(Boolean).join(" · "), segs: l.descricao ? snippet(l.descricao, ts) : undefined })),
+        ...pjs
+          .filter((p) => match(p.titulo, p.tema, p.orientador, p.coorientador, p.modalidade, p.objetivo, p.descricao))
+          .map((p) => ({
+            key: p.id,
+            title: p.titulo,
+            href: href("projeto", p.id),
+            meta: ["Iniciação científica", p.orientador].filter(Boolean).join(" · "),
+            segs: p.objetivo || p.descricao ? snippet([p.objetivo, p.descricao].filter(Boolean).join(" — "), ts) : undefined,
+          })),
+        ...ats
+          .filter((a) => origemNome.has(`${a.origem}:${a.origemId}`) && match(a.titulo, a.local, a.descricao))
+          .map((a) => ({
+            key: a.id,
+            title: a.titulo,
+            href: href(a.origem, a.origemId),
+            meta: [TIPO_ATIVIDADE_LABEL[a.tipo], origemNome.get(`${a.origem}:${a.origemId}`), a.data && formatDate(a.data)].filter(Boolean).join(" · "),
+            segs: a.descricao ? snippet(a.descricao, ts) : undefined,
+          })),
+      ],
+    );
     add(
       "Semestres e períodos",
       pers.filter((p) => match(p.nome)).map((p) => ({ key: p.id, title: p.nome, href: href("periodo", p.id), meta: progs.find((g) => g.id === p.programaId)?.nome ?? "" })),
@@ -338,13 +370,13 @@ export default function BuscaPage() {
         })),
     );
     return out;
-  }, [ts, progs, pers, discs, profs, units, lessons, assessments, mats, texts, aps, apTexts, qs, decks, cards]);
+  }, [ts, progs, pers, discs, profs, units, lessons, assessments, mats, texts, aps, apTexts, qs, decks, cards, ls, pjs, ats]);
 
   const total = groups.reduce((n, g) => n + g.items.length, 0);
 
   return (
     <>
-      <PageHeader title="Busca" description="Procura em disciplinas, aulas, avaliações, materiais, apostilas, questões e no texto dos arquivos enviados. Acentos e maiúsculas não fazem diferença." />
+      <PageHeader title="Busca" description="Procura em disciplinas, aulas, avaliações, materiais, apostilas, questões, flashcards, ligas, iniciação científica e no texto dos arquivos enviados. Acentos e maiúsculas não fazem diferença." />
       <form role="search" onSubmit={(e) => e.preventDefault()} className="relative mb-6 max-w-3xl">
         <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" aria-hidden />
         <TextInput
