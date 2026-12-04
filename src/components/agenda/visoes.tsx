@@ -181,7 +181,7 @@ export function VisaoMes({ mes, porDia, onAbrir, onDia }: { mes: string; porDia:
                   aria-label={`${diaCurto(d)}: ${itens.length ? `${itens.length} ${itens.length === 1 ? "item" : "itens"}` : "nada marcado"}`}
                   className={cn(
                     "inline-flex size-7 items-center justify-center self-start rounded-full text-[12.5px] tabular-nums hover:bg-surface-2",
-                    fora ? "text-muted/60" : "text-text",
+                    fora ? "text-muted" : "text-text",
                     d === hoje && "bg-accent font-semibold text-surface hover:bg-accent dark:text-bg",
                   )}
                 >

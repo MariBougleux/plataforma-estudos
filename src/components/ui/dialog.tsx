@@ -42,9 +42,27 @@ export function Dialog({
     const previous = document.activeElement as HTMLElement | null;
     stack.push(titleId);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && stack[stack.length - 1] === titleId) {
+      if (stack[stack.length - 1] !== titleId) return;
+      if (e.key === "Escape") {
         e.stopPropagation();
         closeRef.current();
+      } else if (e.key === "Tab" && panel.current) {
+        // O foco fica dentro da janela aberta.
+        const focaveis = [...panel.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex='-1'])")].filter(
+          (el) => el.offsetParent !== null,
+        );
+        if (!focaveis.length) return;
+        const primeiro = focaveis[0];
+        const ultimo = focaveis[focaveis.length - 1];
+        const atual = document.activeElement;
+        const dentro = panel.current.contains(atual);
+        if (e.shiftKey && (atual === primeiro || !dentro)) {
+          e.preventDefault();
+          ultimo.focus();
+        } else if (!e.shiftKey && (atual === ultimo || !dentro)) {
+          e.preventDefault();
+          primeiro.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKey);

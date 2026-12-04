@@ -153,6 +153,7 @@ export default function MaterialPage({ id }: { id: string }) {
       <ApostilasDoMaterial id={m.id} />
       {m.descricao && m.tipo !== "link" && <p className="mb-5 max-w-3xl text-[14.5px] leading-relaxed whitespace-pre-wrap text-text">{m.descricao}</p>}
 
+      {m.assetId && <ArquivoAusente key={m.assetId} assetId={m.assetId} />}
       <MaterialBody m={m} startPage={startPage} />
 
       {dlg === "editar" && <EditMaterialDialog m={m} onClose={() => setDlg(null)} />}
@@ -231,6 +232,29 @@ function MaterialBody({ m, startPage }: { m: Material; startPage: number }) {
       </Card>
     );
   return <ExtractedTextView m={m} />;
+}
+
+/** Avisa quando o arquivo não está mais guardado (ex.: material que voltou de um backup). */
+function ArquivoAusente({ assetId }: { assetId: string }) {
+  const [ausente, setAusente] = useState(false);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    // Só o status interessa: a resposta chega com os cabeçalhos e o download é cancelado em seguida.
+    fetch(assetUrl(assetId), { signal: ctrl.signal })
+      .then((r) => {
+        setAusente(r.status === 404);
+        ctrl.abort();
+      })
+      .catch(() => undefined);
+    return () => ctrl.abort();
+  }, [assetId]);
+  if (!ausente) return null;
+  return (
+    <p role="status" className="mb-4 max-w-3xl rounded-xl bg-bege-soft px-4 py-3 text-[13.5px] leading-relaxed text-text" data-arquivo-ausente>
+      O arquivo deste material não está guardado nesta plataforma. Isso acontece com materiais que voltaram de um backup, porque o backup não leva
+      os arquivos. Envie o arquivo de novo pela Biblioteca; este cadastro continua com as anotações e as ligações que já tinha.
+    </p>
+  );
 }
 
 /** Mostra o texto extraído (Word, PowerPoint, arquivos de texto). */

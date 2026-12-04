@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { AppShell } from "@/components/layout/app-shell";
+import { ErroPagina } from "@/components/erro-pagina";
 import { ROUTE_TITLES } from "@/lib/navigation";
 import { displayPlatformName, usePreferences } from "@/lib/preferences/store";
 import { useRoute, type Route } from "@/lib/router";
@@ -150,5 +151,9 @@ export default function App() {
       page = <DashboardPage />;
   }
 
-  return <AppShell>{page}</AppShell>;
+  return (
+    <AppShell>
+      <ErroPagina key={route.page + (route.id ?? "")}>{page}</ErroPagina>
+    </AppShell>
+  );
 }

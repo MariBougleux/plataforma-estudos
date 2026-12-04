@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Check, Download, Monitor, Moon, Sun } from "lucide-react";
+import { Check, Download, Monitor, Moon, Sun, Upload } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
@@ -8,6 +8,8 @@ import { ACCENTS, ACCENT_LABELS, DIAS_SEMANA, type StudyPeriod, type ThemePref }
 import { useStudyPrompt } from "@/lib/ai/study-prompt-store";
 import { saveFile } from "@/platform/files";
 import { buildExport } from "@/lib/export";
+import { lerBackup, MAX_BACKUP_BYTES, type PlanoImportacao } from "@/lib/importar";
+import { ImportarDialog } from "./importar-dialog";
 import { cn } from "@/lib/utils";
 import { Field, Select, TextInput } from "@/components/ui/field";
 import { StudyPromptEditor } from "./study-prompt-editor";
@@ -263,6 +265,19 @@ function DataSection() {
   const prompt = useStudyPrompt();
   const [exportMsg, setExportMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [importMsg, setImportMsg] = useState("");
+  const [plano, setPlano] = useState<{ plano: PlanoImportacao; nome: string } | null>(null);
+
+  async function escolherBackup(file: File | undefined) {
+    setImportMsg("");
+    if (!file) return;
+    if (file.size > MAX_BACKUP_BYTES) return setImportMsg("Arquivo grande demais para ser um backup desta plataforma.");
+    try {
+      setPlano({ plano: lerBackup(await file.text()), nome: file.name });
+    } catch (e) {
+      setImportMsg(e instanceof Error ? e.message : "Não foi possível ler o arquivo.");
+    }
+  }
 
   async function exportData() {
     setBusy(true);
@@ -286,7 +301,8 @@ function DataSection() {
             <p className="text-[13.5px] font-medium text-text">Exportar dados</p>
             <p className="text-[12.5px] text-muted">
               Cursos, disciplinas, aulas, avaliações, materiais (com anotações e links), apostilas, questões, simulados, caderno de erros,
-              preferências e todas as versões do prompt. Os arquivos enviados não entram: baixe cada um pela Biblioteca.
+              flashcards, cronograma, tempo de estudo, conversas do tutor, preferências e todas as versões do prompt. Os arquivos enviados não
+              entram: baixe cada um pela Biblioteca.
             </p>
             {exportMsg && (
               <p className="mt-1 text-[12.5px] text-text" role="status">
@@ -299,6 +315,32 @@ function DataSection() {
             Exportar (JSON)
           </Button>
         </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-[13.5px] font-medium text-text">Importar backup</p>
+            <p className="text-[12.5px] text-muted">Traz de volta os dados de um arquivo exportado acima. Mostra o que tem no arquivo antes de importar e não apaga nada.</p>
+            {importMsg && (
+              <p className="mt-1 text-[12.5px] text-danger" role="alert">
+                {importMsg}
+              </p>
+            )}
+          </div>
+          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-text transition hover:bg-surface-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/40">
+            <Upload className="size-4" aria-hidden />
+            Importar (JSON)
+            <input
+              type="file"
+              accept="application/json,.json"
+              className="sr-only"
+              data-importar
+              onChange={(e) => {
+                void escolherBackup(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        </div>
+        {plano && <ImportarDialog plano={plano.plano} arquivo={plano.nome} onClose={() => setPlano(null)} />}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <div className="min-w-0 flex-1">
             <p className="text-[13.5px] font-medium text-text">Restaurar aparência e preferências</p>

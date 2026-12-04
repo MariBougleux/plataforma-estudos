@@ -164,6 +164,8 @@ export const GUIA: SecaoGuia[] = [
     resumo: "Tudo fica na sua conta do claude.ai, em espaço privado.",
     itens: [
       { texto: "Exporte seus dados de vez em quando (uma vez por mês, ou antes das provas). O arquivo JSON leva tudo, menos os arquivos enviados e as imagens dos flashcards.", rota: "configuracoes", rotulo: "Exportar dados" },
+      { texto: "Para trazer os dados de volta, use “Importar (JSON)” no mesmo lugar: aparece o que tem no arquivo antes de importar, nada é apagado e nada é duplicado. Por padrão, o que já existe aqui é mantido." },
+      { texto: "Materiais que voltam de um backup sem o arquivo mostram um aviso: envie o arquivo de novo pela Biblioteca." },
       { texto: "Se compartilhar a plataforma, compartilhe só para visualização: cada pessoa terá a própria plataforma, vazia. Nunca dê acesso de edição." },
       { texto: "Não use dados reais de pacientes (nome, prontuário, foto) em materiais, anotações ou casos." },
       { texto: "Não há chave de API: a IA usa o Claude da sua própria conta." },

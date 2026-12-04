@@ -129,6 +129,9 @@ export function getActiveStudyPrompt(): StudyPromptVersion {
   return state.versions.find((v) => v.version === state.activeVersion) ?? BUILT_IN[DEFAULT_ACTIVE - 1];
 }
 
+/** Todas as versões conhecidas (da plataforma e da pessoa). */
+export const getStudyPromptVersions = (): StudyPromptVersion[] => state.versions;
+
 export function useStudyPrompt() {
   const s = useSyncExternalStore(subscribe, () => state);
   const active = s.versions.find((v) => v.version === s.activeVersion) ?? BUILT_IN[DEFAULT_ACTIVE - 1];

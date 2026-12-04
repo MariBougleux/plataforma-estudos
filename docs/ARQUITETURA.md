@@ -222,8 +222,9 @@ Nenhum. Tudo roda no claude.ai: hospedagem, banco, arquivos e IA.
   3 respostas ou mais. Os flashcards contam por dia de revisão, sem separar por disciplina.
 - **Exportação:** o JSON leva todos os cadastros, apostilas, a prática, os flashcards, o cronograma e as conversas
   do tutor, mas não os
-  arquivos enviados (cada um é baixado pela página do material) nem as imagens dos flashcards. Importar um backup
-  fica para a Fase 8.
+  arquivos enviados (cada um é baixado pela página do material) nem as imagens dos flashcards. A importação
+  (Configurações → Dados) traz tudo de volta sem apagar nem duplicar; o material cujo arquivo não está mais
+  guardado volta como cadastro, com aviso para enviar o arquivo de novo.
 - **Geração em etapas** só avança com a página aberta; fechada, pausa e retoma depois. O texto parcial da etapa
   interrompida não é guardado: ela recomeça.
 - **Exportação em PDF:** o claude.ai bloqueia a impressão pela página; a apostila é baixada em HTML (com tabelas,
@@ -254,4 +255,19 @@ Nenhum. Tudo roda no claude.ai: hospedagem, banco, arquivos e IA.
 | 5 | Questões, simulados, caderno de erros | ✅ |
 | 6 | Flashcards (FSRS), cronograma e planejador | ✅ |
 | 7 | Desempenho e tutor | ✅ |
-| 8 | Testes, segurança, responsividade, acessibilidade, importação de backup | próxima |
+| 8 | Testes, segurança, responsividade, acessibilidade, importação de backup | ✅ |
+
+## 9. Qualidade e segurança
+
+- **Testes:** `npm run check` (TypeScript + ESLint) e `npm run teste:e2e` (Playwright, 7 conjuntos, um por fase, com
+  banco, arquivos e IA simulados). O conjunto 07 também roda o axe-core (WCAG 2.1 A/AA, problemas graves e críticos)
+  em 20 páginas com dados, nos temas claro e escuro, e confere que nenhuma página rola para o lado a 375 px.
+- **Dados de fora são sempre texto:** títulos, textos extraídos e respostas da IA nunca viram HTML. O Markdown da IA
+  passa por `markdown.tsx` (sem HTML embutido, só links https, sem imagens remotas); os diagramas usam o Mermaid em
+  modo `strict`; o HTML exportado da apostila sai sem scripts, eventos e links não https.
+- **Validação na entrada:** tudo o que é gravado ou importado passa pelo `sanitize` da coleção (tipos, tamanhos,
+  ids). Itens inválidos de um backup são contados e ignorados.
+- **Sem chaves e sem servidores próprios:** a IA, o banco e os arquivos são os do claude.ai, na conta da pessoa.
+- **Falhas:** cada página fica dentro de uma tela de erro (`erro-pagina.tsx`); um problema numa página não derruba
+  as outras nem afeta os dados salvos.
+- **Bibliotecas:** `npm audit` sem vulnerabilidades conhecidas na Fase 8.
