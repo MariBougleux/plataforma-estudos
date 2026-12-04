@@ -3,6 +3,8 @@
  * Simula `window.claude.use` com um banco em memória salvo no localStorage,
  * para testar a plataforma fora do claude.ai. Não entra no build publicado.
  */
+import { criarDevSample } from "./dev-sample";
+
 type Listener = { path: string; kind: "doc" | "col"; cb: (v: unknown) => void; order?: [string, string] };
 
 const KEY = "plataforma-estudos:dev-db";
@@ -146,6 +148,7 @@ const makeCaps = (): Record<string, unknown> => ({
   },
   db: { doc: docRef, collection: colRef },
   user: { id: async () => UID, isOwner: async () => true },
+  sample: criarDevSample(),
   downloads: {
     save: async ({ filename, data }: { filename: string; data: BlobPart }) => {
       const url = URL.createObjectURL(new Blob([data]));

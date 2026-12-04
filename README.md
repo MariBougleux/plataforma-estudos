@@ -6,7 +6,8 @@ caderno de erros, flashcards com repetição espaçada, cronograma, desempenho e
 
 **Onde está publicada:** como artifact no claude.ai, "Meus Estudos"
 (<https://claude.ai/artifact/6oDNPc52qth9BTJX4YP7gh>, identificador `2ef1877d-5e1f-4e41-94dc-90ec761e2916`).
-Não usa GitHub, Supabase, Vercel nem chave de API: banco de dados, arquivos e IA são recursos do próprio claude.ai.
+Não usa Supabase, Vercel nem chave de API: banco de dados, arquivos e IA são recursos do próprio claude.ai.
+**Código-fonte:** <https://github.com/MariBougleux/plataforma-estudos> (ramo `main`, sempre igual ao que está publicado).
 
 O plano completo (arquitetura, páginas, dados, custos e limitações) está em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
 
@@ -18,33 +19,40 @@ Legenda: ✅ operacional · 🔌 depende de configuração externa · 🛠️ a 
 |---|---|---|---|
 | Identidade visual, tema claro/escuro/automático, layout responsivo | ✅ | 1 | Automático acompanha o tema do claude.ai |
 | Menu lateral e navegação (computador, tablet, celular) | ✅ | 1 | |
-| Painel com dados reais: progresso, disciplinas, próximas provas, trabalhos pendentes, aulas de hoje, acessados recentemente, "continuar estudando" | ✅ | 2 | Blocos de flashcards, revisões e simulados ficam vazios até as Fases 5 e 6; nenhum número é fictício |
+| Painel com dados reais: progresso, disciplinas, próximas provas, trabalhos pendentes, aulas de hoje, apostilas, acessados recentemente, "continuar estudando" | ✅ | 2, 4 | Blocos de flashcards, revisões e simulados ficam vazios até as Fases 5 e 6; nenhum número é fictício |
 | Personalização: nome da plataforma, cor de destaque, perfil, preferências de estudo | ✅ | 1 | Salvo na conta do claude.ai, em espaço privado |
 | Prompt de estudo salvo, editável, com histórico de versões | ✅ | 1 | Idem |
 | Indicador de salvamento e aviso quando nada está sendo salvo | ✅ | 1 | |
-| Exportação de dados (JSON) | ✅ | 2 | Todos os cadastros, materiais (com anotações e links), preferências e prompt. Os arquivos enviados não entram: cada um é baixado pela Biblioteca |
+| Exportação de dados (JSON) | ✅ | 2, 4 | Todos os cadastros, materiais (com anotações e links), preferências, prompt e apostilas (seções, grifos, notas e versões anteriores). Os arquivos enviados não entram: cada um é baixado pela Biblioteca |
 | Cursos (graduação, residência, especialização, concurso…), semestres, disciplinas (cor, ícone, arquivamento), professores, unidades, aulas (status de estudo), avaliações (notas, média ponderada) | ✅ | 2 | Banco do artifact, sem limite de quantidade além do limite do banco (25 mil registros) |
 | Biblioteca: envio de PDF, imagens, vídeos, textos, Word e PowerPoint; links e anotações; etiquetas, favoritos, filtros | ✅ | 2 | Arquivos de até 20 MB. De Word e PowerPoint só o texto é guardado (o claude.ai não aceita esses formatos) |
 | Leitor de PDF, imagens e vídeos dentro da plataforma; texto de Word/PowerPoint por página/slide | ✅ | 2 | |
-| Extração do texto dos arquivos para a busca | ✅ | 2 | PDFs escaneados (só imagem) ficam marcados "sem texto"; leitura por IA na Fase 4 |
-| Busca em toda a plataforma, sem diferença de acentos, com trechos e página do PDF | ✅ | 2 | Busca também no texto dos arquivos |
+| Extração do texto dos arquivos para a busca | ✅ | 2 | PDFs escaneados (só imagem) ficam marcados "sem texto" até serem lidos pela IA |
+| Leitura de PDF escaneado e de imagens (fotos de caderno, prints) pela IA | ✅ | 4 | Página por página, em lotes; salva a cada lote e continua de onde parou. Pode haver erros de leitura: o texto fica marcado "lido pela IA" |
+| Busca em toda a plataforma, sem diferença de acentos, com trechos e página do PDF | ✅ | 2, 4 | Busca também no texto dos arquivos e nas seções das apostilas |
 | Importar um backup exportado | 🛠️ | 8 | |
-| Geração de estudos por IA em etapas, com retomada | 🛠️ | 4 | Claude da própria conta; autorização na primeira vez |
-| Apostilas interativas (grifos, notas, versões, exportação) | 🛠️ | 4 | |
+| Geração de estudos por IA em etapas com o prompt de estudo (itens 1 a 14 e materiais extras), escolha dos materiais e do que gerar, progresso, pausa, "parar agora" e retomada | ✅ | 4 | Usa o Claude da própria conta (autorização do claude.ai na primeira vez), sem chave de API. Só avança com a aba aberta; o texto parcial de uma etapa interrompida não é guardado |
+| Separação entre conteúdo dos materiais (com arquivo e página) e conteúdo complementar | ✅ | 4 | A IA não acessa a internet: o complementar e a "Atualização científica" saem marcados como não verificados |
+| Apostilas interativas: sumário, tabelas, quadros de destaque, diagramas (Mermaid), grifos em 4 cores, notas, favoritos, seções estudadas, "continuar de onde parou", busca dentro da apostila | ✅ | 4 | Grifos precisam de navegador com CSS Highlight API (Chrome/Edge 105+, Safari 17.2+, Firefox 140+) |
+| Questões da apostila (20 objetivas, 5 discursivas, 5 casos) com conferência na hora e gabarito comentado | ✅ | 4 | As respostas ainda não são guardadas nem vão para o banco de questões (Fase 5) |
+| Edição de seções com histórico de versões e restauração; gerar uma seção de novo; incorporar novos materiais | ✅ | 4 | |
+| Exportação da apostila em HTML (para ler e imprimir/salvar como PDF) e Markdown | ✅ | 4 | PDF pelo "Imprimir → Salvar como PDF" do navegador, abrindo o HTML baixado |
+| Nível do modelo por tarefa (rápido, padrão, avançado) | ✅ | 4 | Nas Configurações → IA |
 | Banco de questões, simulados, caderno de erros | 🛠️ | 5 | |
-| Flashcards com FSRS e cronograma/planejador | 🛠️ | 6 | |
+| Flashcards com FSRS e cronograma/planejador | 🛠️ | 6 | Os flashcards gerados nas apostilas já aparecem nelas, mas só entram em baralhos com revisão espaçada na Fase 6 |
 | Desempenho e tutor | 🛠️ | 7 | |
 | Testes finais, revisão de segurança e de acessibilidade | 🛠️ | 8 | |
 
-Nenhum item depende hoje de configuração externa (🔌).
+Nenhum item depende hoje de configuração externa (🔌). A IA usa o limite de uso do plano do claude.ai de quem está
+usando: quando ele acaba, a geração pausa com um aviso e continua depois, do ponto onde parou.
 
 ## Como funciona a publicação
 
 O build gera `dist/index.html` com o código principal, os estilos e as fontes embutidos (o claude.ai só aceita
 fontes embutidas na página). As partes pesadas que só algumas telas usam ficam em arquivos próprios, carregados
-quando necessário: `dist/assets/` (leitor de PDF, seu worker e a leitura de Word/PowerPoint) e `dist/pdfjs/`
-(decodificadores e fontes padrão do leitor de PDF). Junto vai `dist/fonte/projeto.json`, com todo o código-fonte,
-para o projeto poder ser retomado sem GitHub.
+quando necessário: `dist/assets/` (leitor de PDF, seu worker e a leitura de Word/PowerPoint), `dist/pdfjs/`
+(decodificadores e fontes padrão do leitor de PDF) e `dist/mermaid/` (diagramas das apostilas). Junto vai
+`dist/fonte/projeto.json`, com todo o código-fonte, como cópia de segurança além do GitHub.
 
 ```bash
 npm install
@@ -53,15 +61,16 @@ npm run publicar:preparar   # build + pacote do código-fonte
 
 Depois, publicar todos os arquivos de `dist/` no artifact acima, com os mesmos caminhos (no modo "replace", para
 apagar os arquivos de builds anteriores, cujos nomes mudam a cada versão). As capacidades declaradas são `db`, `user`,
-`downloads` e `assets`; a Fase 4 acrescenta `sample`. Regra: capacidade nova é declarada antes de publicar o código
-que a usa.
+`downloads`, `assets` e `sample` (com imagens, para ler escaneados). Regra: capacidade nova é declarada antes de
+publicar o código que a usa. Cada publicação vai também como commit no ramo `main` do GitHub.
 
 ## Continuar o desenvolvimento em outra sessão
 
-1. Ler o arquivo `fonte/projeto.json` do artifact (um array JSON, um arquivo por linha).
-2. Recriar a pasta: salvar o JSON e rodar `node scripts/restaurar-fonte.mjs projeto.json plataforma-estudos`
-   (o script também está dentro do JSON), ou escrever os arquivos a partir dele.
-3. `npm install`, desenvolver, `npm run publicar:preparar` e republicar.
+1. Clonar <https://github.com/MariBougleux/plataforma-estudos> (ramo `main`).
+2. `npm install`, desenvolver, `npm run publicar:preparar`, republicar e enviar o commit para o `main`.
+
+Sem acesso ao GitHub: ler `fonte/projeto.json` do artifact (um array JSON, um arquivo por linha) e recriar a pasta
+com `node scripts/restaurar-fonte.mjs projeto.json plataforma-estudos` (o script também está dentro do JSON).
 
 ## Testar no computador
 
@@ -73,7 +82,9 @@ npm run build:teste  # dist-teste/index.html com o banco simulado, para testes a
 npm run check        # verificação de tipos
 ```
 
-O banco simulado (`src/platform/dev-shim.ts`) só existe nesses dois modos; o build publicado não o contém.
+O banco simulado (`src/platform/dev-shim.ts`) e a IA simulada (`src/platform/dev-sample.ts`, respostas fixas
+marcadas "TESTE LOCAL", só para testar o fluxo) existem apenas nesses dois modos; o build publicado não os contém.
+No console do teste, `window.__iaTeste = { atrasoMs, falharCom: "rate_limited" }` simula lentidão e erros.
 Abrindo `dist/index.html` fora do claude.ai, a página funciona mas avisa que nada está sendo salvo.
 
 ## Estrutura do código
@@ -82,12 +93,13 @@ Abrindo `dist/index.html` fora do claude.ai, a página funciona mas avisa que na
 index.html              página base
 src/
   main.tsx, App.tsx     início e navegação por âncora (#inicio, #biblioteca, #disciplina-<id>, ...)
-  platform/             acesso aos recursos do claude.ai (banco, usuário, downloads, arquivos) e simulador local
+  platform/             acesso aos recursos do claude.ai (banco, usuário, downloads, arquivos, IA) e simuladores locais
   components/
     layout/             menu lateral, barra superior, indicador de salvamento
     ui/                 componentes básicos (card, botão, campos, janela, abas, confirmação)
     academic/           formulários e cartões de cursos, disciplinas, aulas e avaliações
     library/            envio de materiais, lista, leitor de PDF
+    apostila/           leitor de Markdown, diagramas, seções, questões, painel de geração, diálogos
     dashboard/          blocos do painel inicial
     settings/           tela de configurações e editor do prompt
   pages/                páginas implementadas
@@ -98,7 +110,9 @@ src/
     cascade.ts          exclusões em cascata (ex.: disciplina leva aulas e avaliações)
     search.ts, text.ts  busca sem acentos e trechos marcados
     export.ts           exportação completa em JSON
-    ai/                 prompt de estudo (versões) e regras fixas da plataforma
+    ai/                 chamada ao Claude, prompt de estudo (versões) e regras fixas da plataforma
+    apostila/           tipos, coleções, plano de etapas, prompts, execução, grifos, exportação
+    library/ocr.ts      leitura de PDF escaneado e imagens pela IA
     preferences/        preferências do usuário
     navigation.ts       páginas e itens do menu
     roadmap.ts          descrição e fase de cada área ainda não implementada
@@ -114,6 +128,9 @@ docs/                   arquitetura; modelo-de-dados-sql/ guarda o esquema relac
 - Os arquivos enviados ficam no armazenamento de arquivos do artifact. O endereço de cada um é um código longo e
   aleatório, guardado só na área privada do banco; quem só visualiza o artifact não consegue listar os arquivos.
   Quem tiver acesso de **edição** ao artifact consegue listá-los: não dê acesso de edição a ninguém.
-- Não há chave de API em lugar nenhum: a IA (a partir da Fase 4) usa o Claude da conta de quem está usando,
-  com autorização pedida pelo claude.ai.
+- Não há chave de API em lugar nenhum: a IA usa o Claude da conta de quem está usando, com autorização pedida
+  pelo claude.ai na primeira vez. O que vai para o Claude: o prompt de estudo, o texto dos materiais escolhidos
+  (ou as imagens das páginas, na leitura de escaneados) e a orientação digitada.
+- Texto gerado pela IA é mostrado como Markdown convertido em elementos da página, nunca como HTML: scripts e
+  links que não sejam `https` são descartados.
 - Não use dados reais identificáveis de pacientes em materiais, anotações ou casos.

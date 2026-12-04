@@ -195,3 +195,9 @@
   max-width: 100%;
   height: auto;
 }
+
+/* "Mostrar complementar" desligado: esconde quadros e seções complementares. */
+.ocultar-complementar [data-quadro="complementar"],
+.ocultar-complementar [data-origem="complementar"] {
+  display: none;
+}

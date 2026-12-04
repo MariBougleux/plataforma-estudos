@@ -114,6 +114,8 @@ export type Apostila = {
   promptVersao: number;
   /** Seções que a pessoa marcou como estudadas. */
   concluidas: string[];
+  /** Seções marcadas com estrela. */
+  secoesFavoritas: string[];
   favorito: boolean;
   ultimoAcesso: string;
   /** Última seção aberta (para continuar de onde parou). */

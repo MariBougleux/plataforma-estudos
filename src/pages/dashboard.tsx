@@ -29,6 +29,11 @@ import { aulas, avaliacoes, disciplinas, periodos } from "@/lib/academic/store";
 import { activeSubjects, lessonCountLabel, lessonProgress, overdue, upcoming } from "@/lib/academic/queries";
 import { ASSESSMENT_TYPE_LABELS, type Avaliacao } from "@/lib/academic/types";
 import { materiais } from "@/lib/library/store";
+import { apostilas } from "@/lib/apostila/store";
+import { progresso } from "@/lib/apostila/plan";
+import { STATUS_LABEL } from "@/components/apostila/apostila-card";
+import { ProgressBar } from "@/components/ui/progress";
+import { BookOpenText } from "lucide-react";
 import { todayLocal } from "@/lib/data/ids";
 import { formatDateTime } from "@/lib/dates";
 import { href } from "@/lib/router";
@@ -46,6 +51,7 @@ export default function DashboardPage() {
   const lessons = aulas.useAll();
   const assessments = avaliacoes.useAll();
   const mats = materiais.useAll();
+  const aps = apostilas.useAll();
 
   const active = activeSubjects(discs, pers).sort((a, b) => a.ordem - b.ordem);
   const activeIds = new Set(active.map((d) => d.id));
@@ -61,11 +67,13 @@ export default function DashboardPage() {
   const recent = [
     ...mats.filter((m) => m.ultimoAcesso).map((m) => ({ kind: "material" as const, id: m.id, at: m.ultimoAcesso, m })),
     ...discs.filter((d) => d.ultimoAcesso).map((d) => ({ kind: "disciplina" as const, id: d.id, at: d.ultimoAcesso, d })),
+    ...aps.filter((a) => a.ultimoAcesso).map((a) => ({ kind: "apostila" as const, id: a.id, at: a.ultimoAcesso, a })),
   ]
     .sort((a, b) => b.at.localeCompare(a.at))
     .slice(0, 6);
   const last = recent[0];
-  const lastTitle = last ? (last.kind === "material" ? last.m.titulo : last.d.nome) : "";
+  const tituloDe = (r: (typeof recent)[number]) => (r.kind === "material" ? r.m.titulo : r.kind === "apostila" ? r.a.titulo : r.d.nome);
+  const lastTitle = last ? tituloDe(last) : "";
 
   return (
     <>
@@ -206,9 +214,17 @@ export default function DashboardPage() {
                   {recent.map((r) => (
                     <li key={r.kind + r.id}>
                       <a href={href(r.kind, r.id)} className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 hover:bg-surface-2">
-                        {r.kind === "material" ? <KindIcon kind={r.m.tipo} size="sm" /> : <SubjectIcon icon={r.d.icone} tone={r.d.cor} size="sm" />}
+                        {r.kind === "material" ? (
+                          <KindIcon kind={r.m.tipo} size="sm" />
+                        ) : r.kind === "apostila" ? (
+                          <span className={cn("inline-flex size-7 shrink-0 items-center justify-center rounded-lg", TONE_CLASSES.lilas)} aria-hidden>
+                            <BookOpenText className="size-4" />
+                          </span>
+                        ) : (
+                          <SubjectIcon icon={r.d.icone} tone={r.d.cor} size="sm" />
+                        )}
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13.5px] font-medium text-text">{r.kind === "material" ? r.m.titulo : r.d.nome}</span>
+                          <span className="block truncate text-[13.5px] font-medium text-text">{tituloDe(r)}</span>
                           <span className="block text-[12px] text-muted">{relativeTime(r.at)}</span>
                         </span>
                       </a>
@@ -228,6 +244,52 @@ export default function DashboardPage() {
           <Card>
             <CardHeader icon={<Sparkles className="size-4" />} title="Primeiros passos" />
             <SetupChecklist />
+          </Card>
+
+          <Card>
+            <CardHeader
+              icon={<BookOpenText className="size-4" />}
+              tone="lilas"
+              title="Apostilas"
+              action={
+                aps.length > 0 && (
+                  <a href={href("apostilas")} className="text-[13px] text-accent hover:underline">
+                    Ver todas
+                  </a>
+                )
+              }
+            />
+            {aps.length === 0 ? (
+              <EmptyState
+                title="Nenhuma apostila ainda"
+                description="Gere um estudo dirigido a partir dos seus materiais."
+                action={
+                  <ButtonLink href={href("estudos-ia")} variant="soft" size="sm">
+                    Estudos com IA
+                  </ButtonLink>
+                }
+              />
+            ) : (
+              <ul className="flex flex-col gap-1">
+                {aps.slice(0, 4).map((a) => (
+                  <li key={a.id}>
+                    <a href={href("apostila", a.id)} className="block rounded-xl px-2 py-1.5 hover:bg-surface-2">
+                      <span className="block truncate text-[13.5px] font-medium text-text">{a.titulo}</span>
+                      {a.status === "concluida" ? (
+                        <span className="block text-[12px] text-muted">
+                          {a.concluidas.length} de {a.etapas.filter((e) => e.status === "feita").length} seções estudadas
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-2 text-[12px] text-muted">
+                          <span className="shrink-0">{STATUS_LABEL[a.status]}</span>
+                          <ProgressBar value={progresso(a.etapas).fracao} label={`Geração de ${a.titulo}`} className="flex-1" />
+                        </span>
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Card>
 
           <Card>

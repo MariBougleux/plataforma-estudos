@@ -55,11 +55,12 @@ export type EstadoGeracao = {
   /** Texto recebido até agora na etapa atual. */
   parcial: string;
   inicioEtapa: number;
-  /** Motivo da última parada por erro. */
+  /** Motivo da última parada por erro, e a apostila a que se refere. */
   erro: string;
+  erroApostila: string;
 };
 
-let estado: EstadoGeracao = { apostilaId: null, etapaId: null, fase: "parado", detalhe: "", parcial: "", inicioEtapa: 0, erro: "" };
+let estado: EstadoGeracao = { apostilaId: null, etapaId: null, fase: "parado", detalhe: "", parcial: "", inicioEtapa: 0, erro: "", erroApostila: "" };
 const ouvintes = new Set<() => void>();
 function set(patch: Partial<EstadoGeracao>) {
   estado = { ...estado, ...patch };
@@ -421,7 +422,7 @@ export async function gerar(aid: string): Promise<void> {
 
   controle = new AbortController();
   pausaPedida = false;
-  set({ apostilaId: aid, etapaId: null, fase: "executando", detalhe: "Preparando…", parcial: "", erro: "" });
+  set({ apostilaId: aid, etapaId: null, fase: "executando", detalhe: "Preparando…", parcial: "", erro: "", erroApostila: "" });
   window.addEventListener("beforeunload", aoSair);
 
   const cols: Cols = { secoes: acquire<Secao>(aid, "secoes"), versoes: acquire<VersaoSecao>(aid, "versoes") };
@@ -495,7 +496,7 @@ export async function gerar(aid: string): Promise<void> {
     release(aid, "versoes");
     controle = null;
     pausaPedida = false;
-    set({ apostilaId: null, etapaId: null, fase: "parado", detalhe: "", parcial: "", erro: erroGeral });
+    set({ apostilaId: null, etapaId: null, fase: "parado", detalhe: "", parcial: "", erro: erroGeral, erroApostila: erroGeral ? aid : "" });
   }
 }
 
@@ -528,4 +529,9 @@ export async function incorporar(aid: string, materialIds: string[]) {
     atualizadoEm: nowIso(),
   });
   await gerar(aid);
+}
+
+/** Começa sem esperar; um erro ao começar aparece no painel da apostila. */
+export function iniciar(aid: string, acao: () => Promise<void> = () => gerar(aid)) {
+  acao().catch((e: unknown) => set({ erro: e instanceof Error ? e.message : mensagem(e), erroApostila: aid }));
 }

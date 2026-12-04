@@ -7,7 +7,7 @@ import { fold } from "@/lib/text";
 export type Segment = { text: string; hit: boolean };
 
 /** Texto dobrado + posição de cada caractere dobrado no original. */
-function foldWithMap(s: string): { folded: string; map: number[] } {
+export function foldWithMap(s: string): { folded: string; map: number[] } {
   let folded = "";
   const map: number[] = [];
   for (let i = 0; i < s.length; ) {

@@ -13,30 +13,6 @@ export type AreaInfo = {
 };
 
 export const AREAS: Record<string, AreaInfo> = {
-  "estudos-ia": {
-    title: "Estudos com IA",
-    description: "Gera estudos a partir dos materiais selecionados, usando o seu prompt de estudo.",
-    phase: 4,
-    features: [
-      "Seleção de materiais e dos tipos de conteúdo a gerar",
-      "Geração em etapas, com progresso, resultados parciais salvos e retomada",
-      "Separação entre conteúdo dos materiais e complementar",
-      "Questões e flashcards gerados vão direto para o banco e os baralhos",
-    ],
-    howItWorks: "Usa o Claude da sua conta (sem chave de API); o claude.ai pede sua autorização na primeira vez. Não pesquisa na internet.",
-  },
-  apostilas: {
-    title: "Apostilas",
-    description: "Leitura interativa dos estudos dirigidos.",
-    phase: 4,
-    features: [
-      "Sumário navegável, tabelas, esquemas e destaques",
-      "Grifos, anotações, favoritos e marcação de concluído",
-      "Busca dentro da apostila e edição do conteúdo",
-      "Incorporar novos materiais com histórico de versões",
-      "Exportação em PDF e em HTML para imprimir",
-    ],
-  },
   flashcards: {
     title: "Flashcards",
     description: "Cartões de frente e verso com repetição espaçada (algoritmo FSRS).",

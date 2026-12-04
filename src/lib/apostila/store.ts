@@ -104,6 +104,7 @@ export const apostilas = createCollection<Apostila>({
       analise: sanitizeAnalise(r.analise),
       promptVersao: num(r.promptVersao),
       concluidas: strList(r.concluidas, 200, 60),
+      secoesFavoritas: strList(r.secoesFavoritas, 200, 60),
       favorito: bool(r.favorito),
       ultimoAcesso: str(r.ultimoAcesso, 40),
       ultimaSecao: etapaId(r.ultimaSecao),
@@ -308,16 +309,19 @@ export function useSecoes(apostilaId: string): { secoes: Map<string, Secao>; loa
   return { secoes, loaded, col };
 }
 
-/** Leitura única das seções (busca, exportação), sem manter aberta. */
-export async function loadSecoes(apostilaId: string): Promise<Secao[]> {
-  const col = acquire<Secao>(apostilaId, "secoes");
+/** Leitura única de uma subcoleção (busca, exportação), sem manter aberta. */
+export async function carregarSub<T extends Entity>(apostilaId: string, sub: Sub): Promise<T[]> {
+  const col = acquire<T>(apostilaId, sub);
   try {
     await col.whenLoaded();
+    if (!col.loaded()) throw new Error("A apostila ainda não terminou de carregar.");
     return col.all();
   } finally {
-    release(apostilaId, "secoes");
+    release(apostilaId, sub);
   }
 }
+
+export const loadSecoes = (apostilaId: string) => carregarSub<Secao>(apostilaId, "secoes");
 
 /** Remove a apostila e tudo o que pertence a ela. */
 export async function deleteApostila(id: string) {

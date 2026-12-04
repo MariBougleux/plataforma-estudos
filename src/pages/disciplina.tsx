@@ -1,4 +1,8 @@
 import { useEffect, useState } from "react";
+import { apostilas } from "@/lib/apostila/store";
+import { novoEstudoCom } from "@/lib/apostila/preselecao";
+import { ApostilaCard } from "@/components/apostila/apostila-card";
+import { Sparkles } from "lucide-react";
 import { Archive, ArchiveRestore, ArrowDown, ArrowUp, CheckCircle2, Circle, CircleDot, FileText, Pencil, Plus, Trash2 } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Button } from "@/components/ui/button";
@@ -26,7 +30,7 @@ import { href, navigate } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { DependentsMessage } from "./cursos";
 
-type Tab = "aulas" | "avaliacoes" | "materiais" | "sobre";
+type Tab = "aulas" | "avaliacoes" | "materiais" | "estudos" | "sobre";
 const lastTab = new Map<string, Tab>();
 
 export default function DisciplinaPage({ id }: { id: string }) {
@@ -37,6 +41,7 @@ export default function DisciplinaPage({ id }: { id: string }) {
   const myAulas = aulas.useAll().filter((a) => a.disciplinaId === id);
   const myAval = avaliacoes.useAll().filter((a) => a.disciplinaId === id);
   const myMat = materiais.useAll().filter((m) => m.disciplinaId === id);
+  const myAps = apostilas.useAll().filter((a) => a.disciplinaId === id);
   const profs = professores.useAll();
   const [tab, setTabState] = useState<Tab>(lastTab.get(id) ?? "aulas");
   const setTab = (t: Tab) => (lastTab.set(id, t), setTabState(t));
@@ -97,6 +102,7 @@ export default function DisciplinaPage({ id }: { id: string }) {
           { id: "aulas", label: "Aulas", count: myAulas.length },
           { id: "avaliacoes", label: "Avaliações", count: myAval.length },
           { id: "materiais", label: "Materiais", count: myMat.length },
+          { id: "estudos", label: "Estudos com IA", count: myAps.length },
           { id: "sobre", label: "Sobre" },
         ]}
       />
@@ -108,6 +114,24 @@ export default function DisciplinaPage({ id }: { id: string }) {
             <AddMaterialButtons preset={{ disciplinaId: d.id }} />
           </div>
           <MaterialList items={myMat} emptyText="Nenhum material ligado a esta disciplina." showLesson />
+        </section>
+      )}
+      {tab === "estudos" && (
+        <section>
+          <div className="mb-4 flex flex-wrap gap-2">
+            <Button variant="soft" onClick={() => novoEstudoCom({ materialIds: [], disciplinaId: d.id })}>
+              <Sparkles className="size-4" aria-hidden /> Novo estudo com materiais desta disciplina
+            </Button>
+          </div>
+          {myAps.length ? (
+            <div className="grid gap-3 md:grid-cols-2">
+              {myAps.map((a) => (
+                <ApostilaCard key={a.id} a={a} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState title="Nenhuma apostila desta disciplina" description="Escolha os materiais e a IA gera um estudo dirigido em etapas, com questões e gabarito." />
+          )}
         </section>
       )}
       {tab === "sobre" && <AboutTab d={d} onEdit={() => setDlg("editar")} onDelete={() => setDlg("excluir")} />}

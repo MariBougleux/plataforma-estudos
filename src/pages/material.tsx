@@ -22,6 +22,14 @@ import { saveFile } from "@/platform/files";
 import { formatDateTime } from "@/lib/dates";
 import { nowIso } from "@/lib/data/ids";
 import { href, navigate } from "@/lib/router";
+import { Sparkles, Square } from "lucide-react";
+import { useAiAvailability } from "@/components/settings/ai-settings";
+import { lerComIa, type OcrProgress } from "@/lib/library/ocr";
+import { precisaLeitura, utilizavel } from "@/lib/apostila/plan";
+import { novoEstudoCom } from "@/lib/apostila/preselecao";
+import { apostilas } from "@/lib/apostila/store";
+import { tierFor } from "@/lib/preferences/store";
+import { aiErrorMessage, isCancelled } from "@/platform/ai";
 
 export default function MaterialPage({ id }: { id: string }) {
   const loaded = materiais.useLoaded();
@@ -112,6 +120,12 @@ export default function MaterialPage({ id }: { id: string }) {
               Baixar
             </Button>
           )}
+          {utilizavel(m) && (
+            <Button variant="soft" onClick={() => novoEstudoCom({ materialIds: [m.id], disciplinaId: m.disciplinaId })}>
+              <Sparkles className="size-4" aria-hidden />
+              Gerar estudo
+            </Button>
+          )}
           <IconButton label={m.favorito ? "Tirar dos favoritos" : "Marcar como favorito"} aria-pressed={m.favorito} onClick={() => materiais.update(m.id, { favorito: !m.favorito })} className={m.favorito ? "text-bege" : ""}>
             <Star className="size-4" fill={m.favorito ? "currentColor" : "none"} aria-hidden />
           </IconButton>
@@ -129,7 +143,14 @@ export default function MaterialPage({ id }: { id: string }) {
           {msg}
         </p>
       )}
-      <TextStatusNotice m={m} onRetry={retry} busy={busy} />
+      {precisaLeitura(m) ? <LeituraIa m={m} /> : <TextStatusNotice m={m} onRetry={retry} busy={busy} />}
+      {m.textoOrigem !== "arquivo" && m.textoStatus === "ok" && (
+        <Notice>
+          O texto deste {m.tipo === "imagem" ? "arquivo" : "PDF"} foi {m.textoOrigem === "misto" ? "completado" : "lido"} pela IA a partir das imagens: pode conter erros de leitura.
+          Confira trechos importantes no original.
+        </Notice>
+      )}
+      <ApostilasDoMaterial id={m.id} />
       {m.descricao && m.tipo !== "link" && <p className="mb-5 max-w-3xl text-[14.5px] leading-relaxed whitespace-pre-wrap text-text">{m.descricao}</p>}
 
       <MaterialBody m={m} startPage={startPage} />
@@ -155,8 +176,7 @@ function TextStatusNotice({ m, onRetry, busy }: { m: Material; onRetry: () => vo
   if (m.textoStatus === "sem-texto")
     return (
       <Notice>
-        Este arquivo não tem texto selecionável (provavelmente é escaneado ou feito de imagens). A busca não encontra o conteúdo dele. Na Fase 4, a IA
-        poderá ler as páginas como imagem.
+        Este arquivo não tem texto selecionável (provavelmente é escaneado ou feito de imagens). A busca não encontra o conteúdo dele.
       </Notice>
     );
   if (m.textoStatus === "erro" || m.textoStatus === "pendente")
@@ -319,5 +339,64 @@ function EditMaterialDialog({ m, onClose }: { m: Material; onClose: () => void }
         </Field>
       </div>
     </Dialog>
+  );
+}
+
+/** Leitura pela IA de um PDF escaneado ou de uma imagem (salva a cada lote de páginas). */
+function LeituraIa({ m }: { m: Material }) {
+  const avail = useAiAvailability();
+  const [prog, setProg] = useState<OcrProgress | null>(null);
+  const [erro, setErro] = useState("");
+  const ctrl = useRef<AbortController | null>(null);
+  const ler = async () => {
+    ctrl.current = new AbortController();
+    setErro("");
+    setProg({ feitas: 0, total: 0, mensagem: "Começando…" });
+    try {
+      await lerComIa(m, { tier: tierFor("leitura"), signal: ctrl.current.signal, onProgress: setProg });
+      setProg(null);
+    } catch (e) {
+      setProg(null);
+      setErro(isCancelled(e) ? "Leitura interrompida. O que já foi lido está salvo; continue quando quiser." : e instanceof Error ? e.message : aiErrorMessage(e));
+    } finally {
+      ctrl.current = null;
+    }
+  };
+  useEffect(() => () => ctrl.current?.abort(), []);
+  return (
+    <Notice>
+      {m.tipo === "imagem"
+        ? "A IA pode ler esta imagem e guardar o texto dela (para a busca e para gerar estudos)."
+        : `Este PDF não tem texto selecionável (provavelmente é escaneado). A IA pode ler as páginas como imagem e guardar o texto${m.iaPaginas ? ` — ${m.iaPaginas} página${m.iaPaginas > 1 ? "s" : ""} já lida${m.iaPaginas > 1 ? "s" : ""}` : ""}.`}{" "}
+      {prog ? (
+        <span className="mt-1 flex w-full items-center gap-2" role="status">
+          <Loader2 className="size-3.5 animate-spin" aria-hidden /> {prog.mensagem} {prog.total ? `(${prog.feitas} de ${prog.total})` : ""}
+          <Button size="sm" variant="outline" onClick={() => ctrl.current?.abort()}>
+            <Square className="size-3" aria-hidden /> Parar
+          </Button>
+        </span>
+      ) : (
+        <Button size="sm" variant="outline" className="ml-1" onClick={() => void ler()} disabled={avail === "indisponivel" || avail === "negada"}>
+          <Sparkles className="size-3.5" aria-hidden /> {m.iaPaginas ? "Continuar a leitura com a IA" : "Ler com a IA"}
+        </Button>
+      )}
+      {erro && <span className="mt-1 block w-full text-danger">{erro}</span>}
+      {!prog && <span className="mt-1 block w-full text-[12px] text-muted">Usa o limite do seu plano do Claude (cerca de uma chamada a cada 5 páginas).</span>}
+    </Notice>
+  );
+}
+
+function ApostilasDoMaterial({ id }: { id: string }) {
+  const lista = apostilas.useAll().filter((a) => a.materialIds.includes(id));
+  if (!lista.length) return null;
+  return (
+    <p className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
+      Usado em:
+      {lista.map((a) => (
+        <a key={a.id} href={href("apostila", a.id)} className="text-accent hover:underline">
+          {a.titulo}
+        </a>
+      ))}
+    </p>
   );
 }

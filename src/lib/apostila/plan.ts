@@ -110,3 +110,19 @@ export function progresso(etapas: Etapa[]) {
   const erros = etapas.filter((e) => e.status === "erro").length;
   return { total, feitas, erros, fracao: total ? feitas / total : 0 };
 }
+
+export type ItemLeitura = { id: string; titulo: string; etapa?: Etapa };
+const QUESTOES: TipoEtapa[] = ["objetivas", "discursivas", "casos-avaliativos"];
+export const GABARITO_ID = "gabarito";
+
+/** Seções na ordem de leitura, com o gabarito comentado logo depois da última seção de questões. */
+export function ordemLeitura(etapas: Etapa[]): ItemLeitura[] {
+  let ultimaQuestao = -1;
+  etapas.forEach((e, i) => (QUESTOES.includes(e.tipo) ? (ultimaQuestao = i) : null));
+  const out: ItemLeitura[] = [];
+  etapas.forEach((e, i) => {
+    if (geraSecao(e) || e.id === "teoria") out.push({ id: e.id, titulo: e.id === "teoria" ? "Desenvolvimento teórico (depois da análise)" : e.titulo, etapa: e });
+    if (i === ultimaQuestao) out.push({ id: GABARITO_ID, titulo: "Gabarito comentado" });
+  });
+  return out;
+}

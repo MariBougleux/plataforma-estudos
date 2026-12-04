@@ -1,12 +1,12 @@
 /**
  * Navegação por âncora: é o único formato de endereço que o claude.ai
  * repassa para a página. Páginas fixas (#inicio, #biblioteca…) e páginas
- * de um item (#disciplina-<id>, #periodo-<id>, #material-<id>).
+ * de um item (#disciplina-<id>, #periodo-<id>, #material-<id>, #apostila-<id>).
  */
 import { useSyncExternalStore } from "react";
 import { DEFAULT_ROUTE, ROUTES, type RouteId } from "./navigation";
 
-export const DETAIL_KINDS = ["periodo", "disciplina", "material"] as const;
+export const DETAIL_KINDS = ["periodo", "disciplina", "material", "apostila"] as const;
 export type DetailKind = (typeof DETAIL_KINDS)[number];
 
 export type Route = { page: RouteId; id?: undefined } | { page: DetailKind; id: string };
@@ -16,12 +16,13 @@ const SECTION: Record<DetailKind, RouteId> = {
   periodo: "cursos",
   disciplina: "cursos",
   material: "biblioteca",
+  apostila: "apostilas",
 };
 
 export function parseHash(hash: string): Route {
   const h = hash.replace(/^#/, "");
   if ((ROUTES as readonly string[]).includes(h)) return { page: h as RouteId };
-  const m = /^(periodo|disciplina|material)-([a-z0-9]{6,40})$/.exec(h);
+  const m = /^(periodo|disciplina|material|apostila)-([a-z0-9]{6,40})$/.exec(h);
   if (m) return { page: m[1] as DetailKind, id: m[2] };
   return { page: DEFAULT_ROUTE };
 }

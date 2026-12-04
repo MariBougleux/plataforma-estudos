@@ -14,11 +14,17 @@ import { formatDate } from "@/lib/dates";
 import { fold, matchesAll, terms } from "@/lib/text";
 import { highlight, snippet, type Segment } from "@/lib/search";
 import { href } from "@/lib/router";
+import { BookOpenText } from "lucide-react";
+import { apostilas, loadSecoes } from "@/lib/apostila/store";
+import { abrirApostilaEm } from "@/lib/apostila/preselecao";
+import { dadosMd } from "@/lib/apostila/render-md";
+import type { Apostila } from "@/lib/apostila/types";
+import { TONE_CLASSES } from "@/components/ui/card";
 
 /** A última busca continua aqui ao voltar de um resultado. */
 let lastQuery = "";
 
-type PageHit = { n: number; segs: Segment[] };
+type PageHit = { n: number; segs: Segment[]; rotulo?: string };
 type Result = {
   key: string;
   title: string;
@@ -65,6 +71,45 @@ function useMaterialTexts(active: boolean, list: Material[]) {
   return { texts, pending };
 }
 
+/** Texto das seções das apostilas (carregado duas de cada vez, só quando há busca). */
+type TextoSecao = { id: string; titulo: string; texto: string; dobrado: string };
+function useApostilaTexts(active: boolean, list: Apostila[]) {
+  const [texts, setTexts] = useState<Map<string, TextoSecao[]>>(new Map());
+  const [pending, setPending] = useState(0);
+  const requested = useRef(new Map<string, string>());
+  useEffect(() => {
+    if (!active) return;
+    // Recarrega a apostila que mudou desde a última leitura.
+    const todo = list.filter((a) => requested.current.get(a.id) !== a.atualizadoEm && a.etapas.some((e) => e.status === "feita"));
+    if (!todo.length) return;
+    todo.forEach((a) => requested.current.set(a.id, a.atualizadoEm));
+    setPending((n) => n + todo.length);
+    let next = 0;
+    const worker = async () => {
+      while (next < todo.length) {
+        const a = todo[next++];
+        try {
+          const secoes = await loadSecoes(a.id);
+          const textos = secoes.map((s) => {
+            const texto = (s.dados ? dadosMd(s.titulo, s.dados) : s.markdown)
+              .replace(/```mermaid[\s\S]*?```/g, " ")
+              .replace(/\[!(IMPORTANTE|ATENCAO|DICA|COMPLEMENTAR)\]/g, "")
+              .replace(/[#>*|`_-]{1,}/g, " ")
+              .replace(/\s+/g, " ");
+            return { id: s.id, titulo: s.titulo, texto, dobrado: fold(texto) };
+          });
+          setTexts((prev) => new Map(prev).set(a.id, textos));
+        } catch {
+          requested.current.delete(a.id);
+        }
+        setPending((n) => n - 1);
+      }
+    };
+    void Promise.all([worker(), worker()]);
+  }, [active, list]);
+  return { texts, pending };
+}
+
 /** Texto já dobrado de cada página, guardado para não refazer a cada tecla. */
 const foldedPages = new WeakMap<ExtractedText, string[]>();
 function pagesOf(t: ExtractedText) {
@@ -84,7 +129,10 @@ export default function BuscaPage() {
   const lessons = aulas.useAll();
   const assessments = avaliacoes.useAll();
   const mats = materiais.useAll();
-  const { texts, pending } = useMaterialTexts(ts.length > 0, mats);
+  const { texts, pending: pendingMat } = useMaterialTexts(ts.length > 0, mats);
+  const aps = apostilas.useAll();
+  const { texts: apTexts, pending: pendingAp } = useApostilaTexts(ts.length > 0, aps);
+  const pending = pendingMat + pendingAp;
 
   useEffect(() => {
     lastQuery = query;
@@ -179,6 +227,36 @@ export default function BuscaPage() {
     }
     add("Materiais", matResults);
 
+    // Apostilas: título, assuntos e o texto de cada seção.
+    const apResults: Result[] = [];
+    for (const a of aps) {
+      const secoes = apTexts.get(a.id) ?? [];
+      const metaText = fold([a.titulo, a.orientacao, ...(a.analise?.assuntos.map((s) => s.titulo) ?? [])].join(" \n "));
+      if (!ts.every((w) => metaText.includes(w) || secoes.some((s) => s.dobrado.includes(w)))) continue;
+      let hits = secoes.filter((s) => matchesAll(s.dobrado, ts));
+      if (!hits.length) hits = secoes.filter((s) => ts.some((w) => s.dobrado.includes(w)));
+      apResults.push({
+        key: a.id,
+        title: a.titulo,
+        href: href("apostila", a.id),
+        meta: ["Apostila", a.disciplinaId && discName.get(a.disciplinaId)].filter(Boolean).join(" · "),
+        icon: (
+          <span className={`inline-flex size-7 items-center justify-center rounded-lg ${TONE_CLASSES.lilas}`} aria-hidden>
+            <BookOpenText className="size-4" />
+          </span>
+        ),
+        pages: hits.length
+          ? {
+              label: "Seção",
+              hits: hits.slice(0, MAX_PAGE_HITS).map((s) => ({ n: secoes.indexOf(s), rotulo: s.titulo, segs: snippet(s.texto, ts) })),
+              more: Math.max(0, hits.length - MAX_PAGE_HITS),
+              open: (n) => abrirApostilaEm(a.id, secoes[n]?.id ?? ""),
+            }
+          : undefined,
+      });
+    }
+    add("Apostilas", apResults);
+
     add(
       "Semestres e períodos",
       pers.filter((p) => match(p.nome)).map((p) => ({ key: p.id, title: p.nome, href: href("periodo", p.id), meta: progs.find((g) => g.id === p.programaId)?.nome ?? "" })),
@@ -204,13 +282,13 @@ export default function BuscaPage() {
         })),
     );
     return out;
-  }, [ts, progs, pers, discs, profs, units, lessons, assessments, mats, texts]);
+  }, [ts, progs, pers, discs, profs, units, lessons, assessments, mats, texts, aps, apTexts]);
 
   const total = groups.reduce((n, g) => n + g.items.length, 0);
 
   return (
     <>
-      <PageHeader title="Busca" description="Procura em disciplinas, aulas, avaliações, materiais e no texto dos arquivos enviados. Acentos e maiúsculas não fazem diferença." />
+      <PageHeader title="Busca" description="Procura em disciplinas, aulas, avaliações, materiais, apostilas e no texto dos arquivos enviados. Acentos e maiúsculas não fazem diferença." />
       <form role="search" onSubmit={(e) => e.preventDefault()} className="relative mb-6 max-w-3xl">
         <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" aria-hidden />
         <TextInput
@@ -230,7 +308,7 @@ export default function BuscaPage() {
           {pending > 0 && (
             <span className="inline-flex items-center gap-1.5">
               <Loader2 className="size-3.5 animate-spin" aria-hidden />
-              lendo o texto de {pending} {pending === 1 ? "arquivo" : "arquivos"}…
+              lendo o texto de {pending} {pending === 1 ? "arquivo ou apostila" : "arquivos e apostilas"}…
             </span>
           )}
         </p>
@@ -314,9 +392,7 @@ function ResultItem({ r, ts }: { r: Result; ts: string[] }) {
                 onClick={() => r.pages!.open(h.n)}
                 className="w-full rounded-lg px-2 py-1.5 text-left text-[13px] leading-relaxed break-words text-text/85 hover:bg-surface-2"
               >
-                <span className="mr-1.5 font-medium text-accent">
-                  {r.pages!.label} {h.n}
-                </span>
+                <span className="mr-1.5 font-medium text-accent">{h.rotulo ?? `${r.pages!.label} ${h.n}`}</span>
                 <Marked segs={h.segs} />
               </button>
             </li>
