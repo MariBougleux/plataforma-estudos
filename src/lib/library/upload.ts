@@ -78,6 +78,8 @@ async function saveExtraction(id: string, t: ExtractedText & { numPages?: number
     textoStatus: status,
     textoCaracteres: chars,
     paginas: numPages ?? (t.rotulo === "Slide" ? t.paginas.length : 0),
+    textoOrigem: "arquivo",
+    iaPaginas: 0,
     atualizadoEm: nowIso(),
   });
   if (old && old !== up?.id) void deleteAsset(old);
@@ -118,6 +120,8 @@ export async function uploadMaterial(file: File, preset: UploadPreset, onStep: (
     textoAssetId: "",
     textoStatus: plan.extract ? "pendente" : "nao-se-aplica",
     textoCaracteres: 0,
+    textoOrigem: "arquivo",
+    iaPaginas: 0,
     paginas: 0,
     url: "",
     conteudo: "",
@@ -186,6 +190,7 @@ export function loadExtractedText(m: Pick<Material, "textoAssetId">): Promise<Ex
                 paginas: t.paginas
                   .filter((p) => p && typeof p.texto === "string")
                   .map((p, i) => ({ n: Number.isInteger(p.n) ? p.n : i + 1, texto: p.texto })),
+                ...(Array.isArray(t.ia?.lidas) ? { ia: { lidas: t.ia.lidas.filter((n) => Number.isInteger(n)) } } : {}),
               }
             : null,
         )

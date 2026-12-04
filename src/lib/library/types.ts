@@ -28,6 +28,10 @@ export type Material = {
   textoAssetId: string;
   textoStatus: TextStatus;
   textoCaracteres: number;
+  /** De onde veio o texto: do próprio arquivo, da leitura pela IA, ou dos dois. */
+  textoOrigem: "arquivo" | "ia" | "misto";
+  /** Páginas (ou imagens) já transcritas pela IA. */
+  iaPaginas: number;
   paginas: number;
   url: string;
   /** Conteúdo de uma anotação. */
@@ -48,6 +52,8 @@ export type ExtractedText = {
   /** "Página" ou "Slide". */
   rotulo: string;
   paginas: { n: number; texto: string }[];
+  /** Páginas transcritas pela IA (leitura de escaneados), para continuar de onde parou. */
+  ia?: { lidas: number[] };
 };
 
 /** Limite de caracteres de uma anotação (o banco aceita até 256 KiB por documento). */

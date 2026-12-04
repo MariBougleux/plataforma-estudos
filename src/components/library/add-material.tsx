@@ -238,6 +238,8 @@ function baseMaterial(preset: UploadPreset) {
     tamanho: 0,
     textoAssetId: "",
     textoCaracteres: 0,
+    textoOrigem: "arquivo" as const,
+    iaPaginas: 0,
     paginas: 0,
     etiquetas: preset.etiquetas ?? [],
     favorito: false,

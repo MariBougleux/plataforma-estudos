@@ -134,3 +134,21 @@ export function useStudyPrompt() {
   const active = s.versions.find((v) => v.version === s.activeVersion) ?? BUILT_IN[DEFAULT_ACTIVE - 1];
   return { versions: s.versions, active, sync: s.sync };
 }
+
+/** Espera o prompt ativo carregar do banco (no máximo alguns segundos) e o devolve. */
+export function whenStudyPromptReady(): Promise<StudyPromptVersion> {
+  start();
+  return new Promise((resolve) => {
+    const done = () => {
+      listeners.delete(check);
+      clearTimeout(timer);
+      resolve(getActiveStudyPrompt());
+    };
+    const check = () => {
+      if (state.sync.kind !== "carregando") done();
+    };
+    const timer = setTimeout(done, 8000);
+    listeners.add(check);
+    check();
+  });
+}

@@ -6,9 +6,9 @@
  * - Sem banco (fora do claude.ai), tudo funciona só em memória e o aviso aparece.
  */
 import { useSyncExternalStore } from "react";
-import { dbErrorMessage, userDocPath, userSpace, type CollectionRef } from "@/platform/claude";
+import { dbErrorMessage, userDocPath, userSpace, type CollectionRef, type DocRef } from "@/platform/claude";
 import { NO_DB_REASON, type SyncState } from "./sync-status";
-import { reportSync } from "./sync-hub";
+import { clearSync, reportSync } from "./sync-hub";
 import { newId } from "./ids";
 import { toJson, type Raw } from "./sanitize";
 
@@ -31,6 +31,8 @@ export type Collection<T extends Entity> = {
   useAll(): T[];
   useItem(id: string | undefined): T | undefined;
   useLoaded(): boolean;
+  /** Para de acompanhar o banco (subcoleções abertas só enquanto uma tela usa). */
+  stop(): Promise<void>;
 };
 
 export function createCollection<T extends Entity>(opts: {
@@ -38,10 +40,13 @@ export function createCollection<T extends Entity>(opts: {
   group: string;
   /** Nome da coleção, ex.: "disciplinas". */
   name: string;
+  /** Subcoleção: caminho a partir do documento do grupo, ex.: ["apostilas", id, "secoes"] (substitui `name`). */
+  path?: string[];
   sanitize: (id: string, raw: Raw) => T | null;
   compare?: (a: T, b: T) => number;
 }): Collection<T> {
-  const key = `${opts.group}/${opts.name}`;
+  const segments = opts.path ?? [opts.name];
+  const key = `${opts.group}/${segments.join("/")}`;
   let server = new Map<string, T>();
   /** Alterações locais ainda não confirmadas (null = excluído). */
   const overrides = new Map<string, T | null>();
@@ -52,6 +57,7 @@ export function createCollection<T extends Entity>(opts: {
   let col: CollectionRef | null = null;
   let mode: "carregando" | "banco" | "local" = "carregando";
   let started = false;
+  let unsubscribe: (() => void) | null = null;
   let inFlight = 0;
   let lastError: string | null = null;
   const listeners = new Set<() => void>();
@@ -90,15 +96,22 @@ export function createCollection<T extends Entity>(opts: {
         rebuild();
         return;
       }
+      if (!started) return; // parada antes de o banco responder
       mode = "banco";
-      col = space.db.doc(userDocPath(space.uid, opts.group)).collection(opts.name);
+      let parent: DocRef = space.db.doc(userDocPath(space.uid, opts.group));
+      let ref = parent.collection(segments[0]);
+      for (let i = 1; i + 1 < segments.length; i += 2) {
+        parent = ref.doc(segments[i]);
+        ref = parent.collection(segments[i + 1]);
+      }
+      col = ref;
       const timer = setTimeout(() => {
         if (!isLoaded) {
           lastError = "O banco de dados ainda não respondeu. Seus dados podem não estar atualizados.";
           report();
         }
       }, LOAD_TIMEOUT_MS);
-      col.onSnapshot(
+      unsubscribe = col.onSnapshot(
         (snap) => {
           const next = new Map<string, T>();
           for (const d of snap.docs) {
@@ -211,6 +224,20 @@ export function createCollection<T extends Entity>(opts: {
     useAll: () => useSyncExternalStore(subscribe, () => list),
     useItem: (id) => useSyncExternalStore(subscribe, () => (id ? byId.get(id) : undefined)),
     useLoaded: () => useSyncExternalStore(subscribe, () => isLoaded),
+    async stop() {
+      await Promise.all([...pending.values()]);
+      unsubscribe?.();
+      unsubscribe = null;
+      col = null;
+      started = false;
+      isLoaded = false;
+      mode = "carregando";
+      server = new Map();
+      overrides.clear();
+      lastError = null;
+      clearSync(key);
+      rebuild();
+    },
   };
   return c;
 }

@@ -22,6 +22,8 @@ export const materiais = createCollection<Material>({
     textoAssetId: assetId(r.textoAssetId),
     textoStatus: oneOf(r.textoStatus, TEXT_STATUS, "nao-se-aplica"),
     textoCaracteres: num(r.textoCaracteres),
+    textoOrigem: oneOf(r.textoOrigem, ["arquivo", "ia", "misto"] as const, "arquivo"),
+    iaPaginas: num(r.iaPaginas),
     paginas: num(r.paginas),
     url: httpsUrl(r.url),
     conteudo: str(r.conteudo, MAX_NOTE_CHARS),

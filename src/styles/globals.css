@@ -162,3 +162,36 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------------
+   Apostilas: grifos e busca no texto (CSS Custom Highlight API —
+   marca o texto sem alterar a página montada pelo React).
+------------------------------------------------------------------- */
+:root {
+  --grifo-amarelo: #fbe7a1;
+  --grifo-rosa: #f6cadb;
+  --grifo-verde: #cfe6c8;
+  --grifo-azul: #cadff5;
+  --busca: #ffe08a;
+  --busca-atual: #ffb35c;
+}
+.dark {
+  --grifo-amarelo: #5b4b1c;
+  --grifo-rosa: #5c2f42;
+  --grifo-verde: #2e4a33;
+  --grifo-azul: #263f59;
+  --busca: #6b5714;
+  --busca-atual: #9a5a12;
+}
+::highlight(grifo-amarelo) { background-color: var(--grifo-amarelo); color: var(--text); }
+::highlight(grifo-rosa) { background-color: var(--grifo-rosa); color: var(--text); }
+::highlight(grifo-verde) { background-color: var(--grifo-verde); color: var(--text); }
+::highlight(grifo-azul) { background-color: var(--grifo-azul); color: var(--text); }
+::highlight(busca-apostila) { background-color: var(--busca); color: var(--text); }
+::highlight(busca-apostila-atual) { background-color: var(--busca-atual); color: var(--text); }
+
+/* Diagramas: o SVG se ajusta à largura da coluna. */
+[data-diagrama] svg {
+  max-width: 100%;
+  height: auto;
+}

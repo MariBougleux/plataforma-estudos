@@ -27,6 +27,11 @@ export function reportSync(key: string, state: SyncState) {
   recompute();
 }
 
+/** Some com uma parte que deixou de ser usada (ex.: subcoleção fechada). */
+export function clearSync(key: string) {
+  if (states.delete(key)) recompute();
+}
+
 function subscribe(l: () => void) {
   listeners.add(l);
   return () => listeners.delete(l);
