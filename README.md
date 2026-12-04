@@ -48,7 +48,8 @@ Legenda: ✅ operacional · 🔌 depende de configuração externa · 🛠️ a 
 | Cronograma: dia, semana e mês; aulas, provas, trabalhos, seminários, atividades, estudo, revisões, simulados, metas e prazos; compromissos que se repetem toda semana (com dias pulados); concluir; filtro por disciplina; revisões de flashcards previstas | ✅ | 6 | Provas, trabalhos e seminários criados no cronograma são avaliações da disciplina |
 | Tempo de estudo: cronômetro (continua contando com a página fechada), registro manual, meta do dia | ✅ | 6 | Pausas não são descontadas sozinhas: o tempo é conferido ao parar |
 | Planejador de estudos: tempo disponível por dia da semana, revisões 7, 3 e 1 dia antes das provas, simulado 2 dias antes, aulas a estudar, seções de apostila, caderno de erros e assuntos fracos; prévia com o motivo de cada bloco e avisos do que não coube; refazer sem duplicar | ✅ | 6 | Regras fixas (sem IA): o mesmo cenário sempre dá o mesmo plano |
-| Desempenho e tutor | 🛠️ | 7 | |
+| Desempenho: acertos geral, por disciplina e por assunto, evolução por dia/semana, tempo de estudo, questões respondidas, flashcards revisados, assuntos com mais dificuldade, erros pendentes, cartões mais esquecidos, progresso das apostilas e histórico de simulados; filtro por período e disciplina; cada gráfico tem tabela | ✅ | 7 | Só números registrados na plataforma; sem dados, aparece estado vazio |
+| Tutor: conversas salvas por disciplina, com materiais escolhidos; modos dúvida, explicação, exemplos, caso clínico (fictício), corrigir resposta discursiva, explicar erro, exercícios personalizados, estratégia e lacunas (estes três usam o desempenho real); fontes "só os materiais" ou "materiais e conhecimento geral" (complementar identificado); fonte externa colada pela estudante; "Perguntar ao tutor" no caderno de erros | ✅ | 7 | Sem acesso à internet: fonte externa só a que for colada. A IA não guarda memória entre perguntas: cada pergunta leva as últimas mensagens da conversa |
 | Testes finais, revisão de segurança e de acessibilidade | 🛠️ | 8 | |
 
 Nenhum item depende hoje de configuração externa (🔌). A IA usa o limite de uso do plano do claude.ai de quem está
@@ -137,7 +138,6 @@ src/
     preferences/        preferências do usuário
     navigation.ts       páginas e itens do menu
     guia.ts             conteúdo da página "Como usar" (atualizar a cada fase)
-    roadmap.ts          descrição e fase de cada área ainda não implementada
   styles/, fonts/       estilos e fontes (licença OFL)
 scripts/                build em arquivo único, pacote e restauração do código-fonte
 tests/e2e/              testes de ponta a ponta (Playwright) e amostras fictícias

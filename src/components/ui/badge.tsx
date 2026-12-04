@@ -15,15 +15,3 @@ export function Badge({ children, tone = "accent", className }: { children: Reac
     </span>
   );
 }
-
-/** Indica em que fase do desenvolvimento uma área passa a funcionar. */
-export function PhaseBadge({ phase }: { phase: number }) {
-  return (
-    <span
-      className="inline-flex shrink-0 items-center rounded-full border border-dashed border-border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-muted"
-      title={`Esta área passa a funcionar na Fase ${phase} do desenvolvimento`}
-    >
-      Fase {phase}
-    </span>
-  );
-}

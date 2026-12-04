@@ -266,7 +266,9 @@ module.exports = async ({ browser, url, saida: OUT, check, log }) => {
   await dlg().getByRole("button", { name: /^Salvar/ }).click();
   await p.waitForTimeout(300);
   await main().getByRole("button", { name: "Registrar tempo" }).click();
-  await dlg().getByLabel("Minutos").fill("30");
+  await dlg().getByText("Registrar tempo de estudo").waitFor();
+  await dlg().getByLabel("Minutos", { exact: true }).fill("30");
+  await p.waitForFunction(() => !document.querySelector("[role=dialog] button[type=submit]")?.disabled);
   await dlg().getByRole("button", { name: "Registrar" }).click();
   await p.waitForTimeout(300);
   check(((await main().locator("[data-meta]").textContent()) ?? "").includes("55 min"), "meta do dia soma cronômetro e registro manual");
@@ -316,7 +318,7 @@ module.exports = async ({ browser, url, saida: OUT, check, log }) => {
   const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 8000 }), p.getByRole("button", { name: /Exportar/ }).first().click()]);
   const j = JSON.parse(require("fs").readFileSync(await dl.path(), "utf8"));
   check(
-    j.formato === "plataforma-estudos/v5" &&
+    j.formato === "plataforma-estudos/v6" &&
       j.flashcards.baralhos.length >= 1 &&
       j.flashcards.cartoes.length >= 7 &&
       j.flashcards.cartoes.every((c) => c.agenda && typeof c.agenda.due === "string") &&

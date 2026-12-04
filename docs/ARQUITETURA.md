@@ -143,8 +143,8 @@ flashcards, baralho, revisão, cronograma, como usar e configurações.
 | Baralho | `#baralho-<id>` | cartões com filtros (assunto, situação, busca), editar, suspender, recomeçar, excluir; revisar o baralho ou um assunto |
 | Revisão | `#revisao` | sessão de revisão (recorte vindo de onde foi aberta: tudo, baralho, disciplina ou assunto) |
 | Cronograma | `#cronograma` | cronômetro e meta do dia; dia/semana/mês com filtro por disciplina; novo compromisso; detalhes de cada item; planejador |
-| Desempenho | `#desempenho` | |
-| Tutor | `#tutor` | conversas |
+| Desempenho | `#desempenho` | período e disciplina; indicadores, gráficos (com tabela), por disciplina, por assunto, dificuldades, apostilas, simulados |
+| Tutor | `#tutor` | lista de conversas e conversa aberta; nova conversa/ajustar (disciplina, materiais, fontes, fonte externa); modo de ajuda |
 | Configurações | `#configuracoes` | perfil, aparência, estudo, IA, dados |
 
 ## 3. Dados
@@ -169,7 +169,7 @@ são documentos, ímpar são coleções).
 | `flash/dias` | resumo de cada dia de revisão (`dAAAAMMDD`): revisados, novos, notas e tempo; controla o limite de novos por dia | 6 ✅ |
 | `agenda/eventos` | compromissos: tipo, título, data, hora, duração, disciplina, repetição semanal (até, dias pulados), ocorrências concluídas, origem (manual ou planejador) e motivo | 6 ✅ |
 | `agenda/sessoes` | tempo de estudo: início, fim (vazio = cronômetro rodando), minutos, disciplina, compromisso, descrição, origem (cronômetro ou manual) | 6 ✅ |
-| `conversas`, `conversas/<id>/mensagens` | tutor | 7 |
+| `tutor/conversas` | conversas do tutor, um documento cada: título, disciplina, materiais, política de fontes, fonte externa colada (até 40.000 caracteres) e mensagens (até 200, ou cerca de 180.000 caracteres; depois disso, conversa nova) | 7 ✅ |
 
 O esquema relacional feito antes (38 tabelas, em `docs/modelo-de-dados-sql/`) continua como referência dos campos
 de cada entidade.
@@ -179,8 +179,9 @@ de cada entidade.
 Vite, React 19, TypeScript, Tailwind CSS 4, Lucide (ícones), fontes Fraunces (títulos), Inter (interface) e
 Literata (leitura), embutidas. pdf.js (`pdfjs-dist`, leitura e extração de PDF), fflate (abrir .docx/.pptx) e
 Mermaid (mapas mentais e fluxogramas), carregados só quando usados; `marked` (leitura do Markdown das apostilas).
-As seções são editadas em Markdown, com pré-visualização. `ts-fsrs` 5.4.2 (FSRS-6) nos flashcards. Próxima fase:
-gráficos para o desempenho.
+As seções são editadas em Markdown, com pré-visualização. `ts-fsrs` 5.4.2 (FSRS-6) nos flashcards. Os gráficos do
+desempenho são SVG próprio (`src/components/desempenho/graficos.tsx`), sem biblioteca, cada um com a tabela dos
+números.
 
 ## 5. Serviços externos
 
@@ -214,7 +215,13 @@ Nenhum. Tudo roda no claude.ai: hospedagem, banco, arquivos e IA.
   daquela etapa, com aviso na seção. Nesses casos, gere apostilas menores (por unidade ou aula).
 - **PPTX e DOCX:** só o texto é guardado (imagens e formatação se perdem); para ter o arquivo completo, exportar
   para PDF antes de enviar.
-- **Exportação:** o JSON leva todos os cadastros, apostilas, a prática, os flashcards e o cronograma, mas não os
+- **Tutor:** a IA do claude.ai recebe uma pergunta por vez; cada pergunta leva os materiais escolhidos (até cerca de
+  110 KB de texto), a fonte externa e as últimas mensagens (cerca de 24.000 caracteres). Mensagens mais antigas de
+  conversas longas ficam de fora da memória do tutor. Não pesquisa na internet.
+- **Desempenho:** "por assunto" depende do assunto cadastrado nas questões; um assunto só entra nas dificuldades com
+  3 respostas ou mais. Os flashcards contam por dia de revisão, sem separar por disciplina.
+- **Exportação:** o JSON leva todos os cadastros, apostilas, a prática, os flashcards, o cronograma e as conversas
+  do tutor, mas não os
   arquivos enviados (cada um é baixado pela página do material) nem as imagens dos flashcards. Importar um backup
   fica para a Fase 8.
 - **Geração em etapas** só avança com a página aberta; fechada, pausa e retoma depois. O texto parcial da etapa
@@ -246,5 +253,5 @@ Nenhum. Tudo roda no claude.ai: hospedagem, banco, arquivos e IA.
 | 4 | IA: geração em etapas, apostilas, leitura de PDF escaneado | ✅ |
 | 5 | Questões, simulados, caderno de erros | ✅ |
 | 6 | Flashcards (FSRS), cronograma e planejador | ✅ |
-| 7 | Desempenho e tutor | próxima |
-| 8 | Testes, segurança, responsividade, acessibilidade | |
+| 7 | Desempenho e tutor | ✅ |
+| 8 | Testes, segurança, responsividade, acessibilidade, importação de backup | próxima |

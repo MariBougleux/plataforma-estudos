@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CheckCircle2, ChevronDown, ExternalLink, Layers, Loader2, RotateCcw, Sparkles, Target, Trash2 } from "lucide-react";
+import { CheckCircle2, ChevronDown, ExternalLink, Layers, Loader2, MessagesSquare, RotateCcw, Sparkles, Target, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import { baralhos } from "@/lib/flashcards/store";
 import { useIa } from "@/components/pratica/use-ia";
 import { erros, historicos, questoes } from "@/lib/pratica/store";
 import { explicarErro } from "@/lib/pratica/ia";
+import { perguntarNoTutor } from "@/lib/tutor/navegar";
 import { resumoTexto } from "@/lib/pratica/navegar";
 import { CONFIG_PADRAO, criarComQuestoes } from "@/lib/pratica/simulado";
 import { formatDate, formatDateTime, localDateOf } from "@/lib/dates";
@@ -235,6 +236,18 @@ function DetalheErro({ e, q }: { e: ErroCaderno; q: Questao }) {
     if (texto) erros.update(e.id, { explicacaoIa: texto });
   };
 
+  const levarAoTutor = () => {
+    const letra = (i: number) => String.fromCharCode(65 + i);
+    const partes = [`Errei esta questão${q.assunto ? ` (assunto: ${q.assunto})` : ""}. Me ajude a entender o erro.`, "", q.enunciado.trim()];
+    if (q.tipo === "objetiva") {
+      partes.push("", ...q.alternativas.map((a, i) => `${letra(i)}) ${a}`), "", `Marquei: ${e.ultimaEscolhida >= 0 ? letra(e.ultimaEscolhida) : "em branco"}. Gabarito: ${q.correta >= 0 ? letra(q.correta) : "?"}.`);
+    } else {
+      if (q.perguntas.length) partes.push("", ...q.perguntas.map((p, i) => `${i + 1}. ${p}`));
+      partes.push("", `Minha resposta: ${e.ultimoTexto.trim() || "em branco"}`);
+    }
+    perguntarNoTutor({ disciplinaId: q.disciplinaId, modo: "erro", texto: partes.join("\n").slice(0, 8000) });
+  };
+
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="flex min-w-0 flex-col gap-4">
@@ -309,6 +322,11 @@ function DetalheErro({ e, q }: { e: ErroCaderno; q: Questao }) {
           <button type="button" onClick={() => setFlash(true)} className="inline-flex items-center gap-1.5 text-left text-[13.5px] text-muted hover:text-text">
             <Layers className="size-4" aria-hidden /> Criar flashcard deste erro
           </button>
+          {avail !== "indisponivel" && (
+            <button type="button" onClick={levarAoTutor} className="inline-flex items-center gap-1.5 text-left text-[13.5px] text-muted hover:text-text">
+              <MessagesSquare className="size-4" aria-hidden /> Perguntar ao tutor
+            </button>
+          )}
           {e.status === "pendente" ? (
             <button type="button" onClick={() => erros.update(e.id, { status: "dominada" })} className="inline-flex items-center gap-1.5 text-left text-[13.5px] text-muted hover:text-text">
               <CheckCircle2 className="size-4" aria-hidden /> Marcar como dominada

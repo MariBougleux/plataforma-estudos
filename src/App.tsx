@@ -1,9 +1,7 @@
 import { useEffect } from "react";
 import { AppShell } from "@/components/layout/app-shell";
-import { PhasePlaceholder } from "@/components/phase-placeholder";
 import { ROUTE_TITLES } from "@/lib/navigation";
 import { displayPlatformName, usePreferences } from "@/lib/preferences/store";
-import { AREAS } from "@/lib/roadmap";
 import { useRoute, type Route } from "@/lib/router";
 import { disciplinas, periodos } from "@/lib/academic/store";
 import { materiais } from "@/lib/library/store";
@@ -28,6 +26,8 @@ import FlashcardsPage from "@/pages/flashcards";
 import BaralhoPage from "@/pages/baralho";
 import RevisaoPage from "@/pages/revisao";
 import CronogramaPage from "@/pages/cronograma";
+import DesempenhoPage from "@/pages/desempenho";
+import TutorPage from "@/pages/tutor";
 import { baralhos } from "@/lib/flashcards/store";
 import { apostilas } from "@/lib/apostila/store";
 import { questoes, simulados } from "@/lib/pratica/store";
@@ -140,8 +140,14 @@ export default function App() {
     case "cronograma":
       page = <CronogramaPage />;
       break;
+    case "desempenho":
+      page = <DesempenhoPage />;
+      break;
+    case "tutor":
+      page = <TutorPage />;
+      break;
     default:
-      page = <PhasePlaceholder area={AREAS[route.page]} />;
+      page = <DashboardPage />;
   }
 
   return <AppShell>{page}</AppShell>;

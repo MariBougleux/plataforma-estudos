@@ -214,6 +214,19 @@ function responder(prompt: string): { text: string; json: boolean } {
     }));
     return { text: JSON.stringify({ cartoes }), json: true };
   }
+  if (/TUTOR ACADÊMICO/.test(prompt)) {
+    const modo = /Modo: ([^.]+)\./.exec(prompt)?.[1] ?? "?";
+    const msg = (/MENSAGEM DA ESTUDANTE:\n([\s\S]*)$/.exec(prompt)?.[1] ?? "").trim().slice(0, 80);
+    const partes = [
+      `TESTE LOCAL — tutor (${modo}). Recebi: "${msg}".`,
+      `Materiais: ${/=== M\d+:/.test(prompt) ? "sim" : "não"}.`,
+      `Fonte externa: ${/FONTE EXTERNA colada/.test(prompt) ? "sim" : "não"}.`,
+      `Desempenho: ${/Desempenho registrado na plataforma/.test(prompt) ? "sim" : "não"}.`,
+      `Histórico: ${/Conversa até aqui/.test(prompt) ? "sim" : "não"}.`,
+      `Política: ${/use SOMENTE os materiais/.test(prompt) ? "só materiais" : "materiais e geral"}.`,
+    ];
+    return { text: `${partes.join(" ")}\n\n> [!DICA] Dica simulada do tutor.`, json: false };
+  }
   if (/Corrija a resposta da estudante/.test(prompt))
     return { text: JSON.stringify({ resultado: "parcial", correcao: "TESTE LOCAL: correção simulada. Faltou citar a prioridade." }), json: true };
   if (/Explique o erro da estudante/.test(prompt))
