@@ -1,0 +1,119 @@
+# Plataforma pessoal de estudos
+
+Plataforma web para organizar e estudar durante a graduação e depois dela (residência, especialização, concursos):
+disciplinas, biblioteca de materiais, estudos gerados por IA, apostilas interativas, banco de questões, simulados,
+caderno de erros, flashcards com repetição espaçada, cronograma, desempenho e tutor.
+
+**Onde está publicada:** como artifact no claude.ai, "Meus Estudos"
+(<https://claude.ai/artifact/6oDNPc52qth9BTJX4YP7gh>, identificador `2ef1877d-5e1f-4e41-94dc-90ec761e2916`).
+Não usa GitHub, Supabase, Vercel nem chave de API: banco de dados, arquivos e IA são recursos do próprio claude.ai.
+
+O plano completo (arquitetura, páginas, dados, custos e limitações) está em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
+
+## Status das funcionalidades
+
+Legenda: ✅ operacional · 🔌 depende de configuração externa · 🛠️ a desenvolver
+
+| Área | Status | Fase | Observação |
+|---|---|---|---|
+| Identidade visual, tema claro/escuro/automático, layout responsivo | ✅ | 1 | Automático acompanha o tema do claude.ai |
+| Menu lateral e navegação (computador, tablet, celular) | ✅ | 1 | |
+| Painel com dados reais: progresso, disciplinas, próximas provas, trabalhos pendentes, aulas de hoje, acessados recentemente, "continuar estudando" | ✅ | 2 | Blocos de flashcards, revisões e simulados ficam vazios até as Fases 5 e 6; nenhum número é fictício |
+| Personalização: nome da plataforma, cor de destaque, perfil, preferências de estudo | ✅ | 1 | Salvo na conta do claude.ai, em espaço privado |
+| Prompt de estudo salvo, editável, com histórico de versões | ✅ | 1 | Idem |
+| Indicador de salvamento e aviso quando nada está sendo salvo | ✅ | 1 | |
+| Exportação de dados (JSON) | ✅ | 2 | Todos os cadastros, materiais (com anotações e links), preferências e prompt. Os arquivos enviados não entram: cada um é baixado pela Biblioteca |
+| Cursos (graduação, residência, especialização, concurso…), semestres, disciplinas (cor, ícone, arquivamento), professores, unidades, aulas (status de estudo), avaliações (notas, média ponderada) | ✅ | 2 | Banco do artifact, sem limite de quantidade além do limite do banco (25 mil registros) |
+| Biblioteca: envio de PDF, imagens, vídeos, textos, Word e PowerPoint; links e anotações; etiquetas, favoritos, filtros | ✅ | 2 | Arquivos de até 20 MB. De Word e PowerPoint só o texto é guardado (o claude.ai não aceita esses formatos) |
+| Leitor de PDF, imagens e vídeos dentro da plataforma; texto de Word/PowerPoint por página/slide | ✅ | 2 | |
+| Extração do texto dos arquivos para a busca | ✅ | 2 | PDFs escaneados (só imagem) ficam marcados "sem texto"; leitura por IA na Fase 4 |
+| Busca em toda a plataforma, sem diferença de acentos, com trechos e página do PDF | ✅ | 2 | Busca também no texto dos arquivos |
+| Importar um backup exportado | 🛠️ | 8 | |
+| Geração de estudos por IA em etapas, com retomada | 🛠️ | 4 | Claude da própria conta; autorização na primeira vez |
+| Apostilas interativas (grifos, notas, versões, exportação) | 🛠️ | 4 | |
+| Banco de questões, simulados, caderno de erros | 🛠️ | 5 | |
+| Flashcards com FSRS e cronograma/planejador | 🛠️ | 6 | |
+| Desempenho e tutor | 🛠️ | 7 | |
+| Testes finais, revisão de segurança e de acessibilidade | 🛠️ | 8 | |
+
+Nenhum item depende hoje de configuração externa (🔌).
+
+## Como funciona a publicação
+
+O build gera `dist/index.html` com o código principal, os estilos e as fontes embutidos (o claude.ai só aceita
+fontes embutidas na página). As partes pesadas que só algumas telas usam ficam em arquivos próprios, carregados
+quando necessário: `dist/assets/` (leitor de PDF, seu worker e a leitura de Word/PowerPoint) e `dist/pdfjs/`
+(decodificadores e fontes padrão do leitor de PDF). Junto vai `dist/fonte/projeto.json`, com todo o código-fonte,
+para o projeto poder ser retomado sem GitHub.
+
+```bash
+npm install
+npm run publicar:preparar   # build + pacote do código-fonte
+```
+
+Depois, publicar todos os arquivos de `dist/` no artifact acima, com os mesmos caminhos (no modo "replace", para
+apagar os arquivos de builds anteriores, cujos nomes mudam a cada versão). As capacidades declaradas são `db`, `user`,
+`downloads` e `assets`; a Fase 4 acrescenta `sample`. Regra: capacidade nova é declarada antes de publicar o código
+que a usa.
+
+## Continuar o desenvolvimento em outra sessão
+
+1. Ler o arquivo `fonte/projeto.json` do artifact (um array JSON, um arquivo por linha).
+2. Recriar a pasta: salvar o JSON e rodar `node scripts/restaurar-fonte.mjs projeto.json plataforma-estudos`
+   (o script também está dentro do JSON), ou escrever os arquivos a partir dele.
+3. `npm install`, desenvolver, `npm run publicar:preparar` e republicar.
+
+## Testar no computador
+
+Requisitos: Node.js 20 ou mais recente.
+
+```bash
+npm run dev          # http://localhost:5173 com um banco simulado (salvo no navegador)
+npm run build:teste  # dist-teste/index.html com o banco simulado, para testes automatizados
+npm run check        # verificação de tipos
+```
+
+O banco simulado (`src/platform/dev-shim.ts`) só existe nesses dois modos; o build publicado não o contém.
+Abrindo `dist/index.html` fora do claude.ai, a página funciona mas avisa que nada está sendo salvo.
+
+## Estrutura do código
+
+```
+index.html              página base
+src/
+  main.tsx, App.tsx     início e navegação por âncora (#inicio, #biblioteca, #disciplina-<id>, ...)
+  platform/             acesso aos recursos do claude.ai (banco, usuário, downloads, arquivos) e simulador local
+  components/
+    layout/             menu lateral, barra superior, indicador de salvamento
+    ui/                 componentes básicos (card, botão, campos, janela, abas, confirmação)
+    academic/           formulários e cartões de cursos, disciplinas, aulas e avaliações
+    library/            envio de materiais, lista, leitor de PDF
+    dashboard/          blocos do painel inicial
+    settings/           tela de configurações e editor do prompt
+  pages/                páginas implementadas
+  lib/
+    data/               coleções e documentos sincronizados com o banco (salvamento automático), ids, validação
+    academic/           tipos, coleções e consultas da estrutura acadêmica
+    library/            materiais: envio, extração de texto (PDF, Word, PowerPoint), leitor
+    cascade.ts          exclusões em cascata (ex.: disciplina leva aulas e avaliações)
+    search.ts, text.ts  busca sem acentos e trechos marcados
+    export.ts           exportação completa em JSON
+    ai/                 prompt de estudo (versões) e regras fixas da plataforma
+    preferences/        preferências do usuário
+    navigation.ts       páginas e itens do menu
+    roadmap.ts          descrição e fase de cada área ainda não implementada
+  styles/, fonts/       estilos e fontes (licença OFL)
+scripts/                build em arquivo único, pacote e restauração do código-fonte
+docs/                   arquitetura; modelo-de-dados-sql/ guarda o esquema relacional usado como referência
+```
+
+## Segurança e privacidade
+
+- Os dados ficam em `data/users/<id da conta>/` no banco do artifact: só a própria pessoa lê e escreve ali,
+  nem a dona do artifact vê a área de outra pessoa.
+- Os arquivos enviados ficam no armazenamento de arquivos do artifact. O endereço de cada um é um código longo e
+  aleatório, guardado só na área privada do banco; quem só visualiza o artifact não consegue listar os arquivos.
+  Quem tiver acesso de **edição** ao artifact consegue listá-los: não dê acesso de edição a ninguém.
+- Não há chave de API em lugar nenhum: a IA (a partir da Fase 4) usa o Claude da conta de quem está usando,
+  com autorização pedida pelo claude.ai.
+- Não use dados reais identificáveis de pacientes em materiais, anotações ou casos.
