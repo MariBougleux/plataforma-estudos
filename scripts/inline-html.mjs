@@ -16,7 +16,8 @@ export function inlineIntoHtml() {
       const entries = new Set(Object.keys(bundle).filter((n) => bundle[n].type === "chunk" && bundle[n].isEntry));
       for (const [name, file] of Object.entries(bundle)) {
         if (file.type === "chunk" && file.isEntry) {
-          const code = file.code.replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--");
+          // U+FFFD literal no HTML é recusado na publicação: vira o escape \uFFFD (igual dentro de strings e regex).
+          const code = file.code.replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--").replace(/\uFFFD/g, "\\uFFFD");
           const tag = new RegExp(`<script[^>]*src="\\.?/?${escapeRe(name)}"[^>]*></script>`);
           if (!tag.test(source)) throw new Error(`script ${name} não encontrado no index.html`);
           source = source.replace(tag, () => "").replace("</body>", () => `<script type="module">${code}</script>\n</body>`);
