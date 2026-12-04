@@ -35,39 +35,6 @@ export const AREAS: Record<string, AreaInfo> = {
     ],
     howItWorks: "Usa o Claude da sua conta (sem chave de API). Não pesquisa na internet: fontes externas só as que você enviar.",
   },
-  questoes: {
-    title: "Banco de questões",
-    description: "Questões objetivas, discursivas e casos clínicos.",
-    phase: 5,
-    features: [
-      "Organização por disciplina, assunto, subassunto, dificuldade e tipo",
-      "Cadastro manual e geração por IA",
-      "Filtros: respondidas, inéditas, acertadas, erradas e favoritas",
-      "Histórico de respostas",
-    ],
-  },
-  simulados: {
-    title: "Simulados",
-    description: "Simulados configuráveis, nos modos estudo e prova.",
-    phase: 5,
-    features: [
-      "Escolha de disciplinas, assuntos, quantidade e dificuldade",
-      "Cronômetro opcional e embaralhamento de questões e alternativas",
-      "Salvar e continuar depois",
-      "Resultado, gabarito comentado e refazer as erradas",
-    ],
-  },
-  "caderno-de-erros": {
-    title: "Caderno de erros",
-    description: "Registro automático das questões erradas.",
-    phase: 5,
-    features: [
-      "Alternativa marcada, correta e explicação",
-      "Conteúdo teórico relacionado, tentativas e histórico",
-      "Anotações sobre o motivo do erro",
-      "Revisões direcionadas às dificuldades",
-    ],
-  },
   cronograma: {
     title: "Cronograma",
     description: "Calendário acadêmico e planejador de estudos.",

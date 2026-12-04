@@ -110,6 +110,12 @@ module.exports = async ({ browser, url: URL0, saida: OUT, check, log }) => {
   await p.waitForTimeout(200);
   await p.screenshot({ path: `${OUT}/09-flashcards.png` });
 
+  // Questões da apostila para o banco de questões
+  const secObj = p.locator('section[data-secao="objetivas-1"]');
+  await secObj.getByRole('button', { name: /Adicionar ao banco de questões \(10\)/ }).click();
+  await p.waitForTimeout(300);
+  check(await secObj.getByText('No banco de questões').count() === 1, 'questões da seção entram no banco (sem duplicar)');
+
   // Grifo por seleção
   log('grifos');
   await p.evaluate(() => {
@@ -275,6 +281,23 @@ module.exports = async ({ browser, url: URL0, saida: OUT, check, log }) => {
     await p.waitForTimeout(1200);
     check(/#apostila-/.test(p.url()), 'resultado abre a apostila');
   }
+
+  // Importar as demais questões das apostilas
+  await go('#questoes');
+  check((await p.locator('main').textContent()).includes('10 questões'), 'banco com as 10 da seção');
+  await p.getByRole('button', { name: 'Importar das apostilas' }).click();
+  const imp = dlg().getByRole('button', { name: /Importar todas \((\d+)\)/ });
+  await imp.waitFor({ timeout: 10000 });
+  await p.waitForFunction(() => !document.querySelector('[role=dialog]')?.textContent?.includes('Lendo as apostilas'), null, { timeout: 10000 });
+  const nFalta = Number((await imp.textContent()).match(/\((\d+)\)/)[1]);
+  log('faltam importar:', nFalta);
+  check(nFalta >= 20, 'importação encontra discursivas, casos e a segunda parte das objetivas');
+  await imp.click();
+  await p.waitForTimeout(300);
+  check((await dlg().textContent()).includes('entraram no banco') && (await dlg().getByRole('button', { name: 'Importar todas (0)' }).isDisabled()), 'importar todas e não duplica');
+  await p.screenshot({ path: `${OUT}/17b-importar.png` });
+  await dlg().getByRole('button', { name: 'Fechar' }).first().click();
+  check((await p.locator('main').textContent()).includes(`${10 + nFalta} questões`), 'banco com todas as questões das apostilas');
 
   // Lista, painel, disciplina, material
   await go('#apostilas');

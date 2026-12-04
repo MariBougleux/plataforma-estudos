@@ -19,7 +19,14 @@ import EstudosIaPage from "@/pages/estudos-ia";
 import ApostilasPage from "@/pages/apostilas";
 import ApostilaPage from "@/pages/apostila";
 import GuiaPage from "@/pages/guia";
+import QuestoesPage from "@/pages/questoes";
+import QuestaoPage from "@/pages/questao";
+import SimuladosPage from "@/pages/simulados";
+import SimuladoPage from "@/pages/simulado";
+import CadernoDeErrosPage from "@/pages/caderno-de-erros";
 import { apostilas } from "@/lib/apostila/store";
+import { questoes, simulados } from "@/lib/pratica/store";
+import { resumoTexto } from "@/lib/pratica/navegar";
 
 /** Título da aba: nome do item aberto, ou da seção. */
 function usePageTitle(route: Route): string | null {
@@ -27,8 +34,23 @@ function usePageTitle(route: Route): string | null {
   const disc = disciplinas.useItem(route.page === "disciplina" ? route.id : undefined);
   const mat = materiais.useItem(route.page === "material" ? route.id : undefined);
   const ap = apostilas.useItem(route.page === "apostila" ? route.id : undefined);
+  const q = questoes.useItem(route.page === "questao" ? route.id : undefined);
+  const sim = simulados.useItem(route.page === "simulado" ? route.id : undefined);
   if (route.id === undefined) return route.page === "inicio" ? null : ROUTE_TITLES[route.page];
-  return (route.page === "periodo" ? per?.nome : route.page === "disciplina" ? disc?.nome : route.page === "material" ? mat?.titulo : ap?.titulo) ?? "";
+  switch (route.page) {
+    case "periodo":
+      return per?.nome ?? "";
+    case "disciplina":
+      return disc?.nome ?? "";
+    case "material":
+      return mat?.titulo ?? "";
+    case "apostila":
+      return ap?.titulo ?? "";
+    case "questao":
+      return q ? `Questão: ${resumoTexto(q.enunciado, 50)}` : "Questão";
+    case "simulado":
+      return sim?.titulo ?? "Simulado";
+  }
 }
 
 export default function App() {
@@ -82,6 +104,21 @@ export default function App() {
       break;
     case "guia":
       page = <GuiaPage />;
+      break;
+    case "questoes":
+      page = <QuestoesPage />;
+      break;
+    case "questao":
+      page = <QuestaoPage key={route.id} id={route.id} />;
+      break;
+    case "simulados":
+      page = <SimuladosPage />;
+      break;
+    case "simulado":
+      page = <SimuladoPage key={route.id} id={route.id} />;
+      break;
+    case "caderno-de-erros":
+      page = <CadernoDeErrosPage />;
       break;
     default:
       page = <PhasePlaceholder area={AREAS[route.page]} />;

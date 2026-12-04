@@ -20,7 +20,7 @@ export type Contexto = {
   visaoGeral: string;
 };
 
-const JSON_RULE = `FORMATO DA RESPOSTA: responda APENAS com um objeto JSON válido, sem texto antes ou depois e sem bloco de código. Dentro dos textos você pode usar Markdown simples (**negrito**, listas com "- ", quebras de linha \\n). Não use HTML.`;
+export const JSON_RULE = `FORMATO DA RESPOSTA: responda APENAS com um objeto JSON válido, sem texto antes ou depois e sem bloco de código. Dentro dos textos você pode usar Markdown simples (**negrito**, listas com "- ", quebras de linha \\n). Não use HTML.`;
 
 function contexto(c: Contexto, comAssuntos = true): string {
   const linhas = [

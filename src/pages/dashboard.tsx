@@ -31,6 +31,8 @@ import { ASSESSMENT_TYPE_LABELS, type Avaliacao } from "@/lib/academic/types";
 import { materiais } from "@/lib/library/store";
 import { apostilas } from "@/lib/apostila/store";
 import { progresso } from "@/lib/apostila/plan";
+import { erros, simulados } from "@/lib/pratica/store";
+import { formatarTempo } from "@/lib/pratica/simulado";
 import { STATUS_LABEL } from "@/components/apostila/apostila-card";
 import { ProgressBar } from "@/components/ui/progress";
 import { BookOpenText } from "lucide-react";
@@ -41,8 +43,8 @@ import { cn } from "@/lib/utils";
 
 
 /**
- * Painel. Nenhum número aqui é fictício: os blocos da Fase 2 usam os dados
- * cadastrados; os dos módulos futuros mostram um estado vazio e a fase.
+ * Painel. Nenhum número aqui é fictício: os blocos usam os dados cadastrados;
+ * os dos módulos futuros mostram um estado vazio e a fase.
  */
 export default function DashboardPage() {
   const loaded = disciplinas.useLoaded();
@@ -52,6 +54,12 @@ export default function DashboardPage() {
   const assessments = avaliacoes.useAll();
   const mats = materiais.useAll();
   const aps = apostilas.useAll();
+  const sims = simulados.useAll();
+  const errosLista = erros.useAll();
+  const errosPendentes = errosLista.filter((e) => e.status === "pendente").length;
+  const finalizados = sims.filter((x) => x.status === "finalizado" && x.resultado);
+  const ultimosFinalizados = [...finalizados].sort((a, b) => b.finalizadoEm.localeCompare(a.finalizadoEm)).slice(0, 5);
+  const mediaSimulados = ultimosFinalizados.length ? Math.round(ultimosFinalizados.reduce((n, x) => n + (x.resultado?.nota ?? 0), 0) / ultimosFinalizados.length) : null;
 
   const active = activeSubjects(discs, pers).sort((a, b) => a.ordem - b.ordem);
   const activeIds = new Set(active.map((d) => d.id));
@@ -125,8 +133,22 @@ export default function DashboardPage() {
           </p>
         </Card>
         <StatTile icon={<Layers className="size-4" />} tone="rosa" label="Flashcards para hoje" phase={6} />
-        <StatTile icon={<RotateCcw className="size-4" />} tone="salvia" label="Revisões pendentes" phase={6} />
-        <StatTile icon={<ChartNoAxesCombined className="size-4" />} tone="azul" label="Acertos nos simulados" phase={5} />
+        <ValueTile
+          icon={<RotateCcw className="size-4" />}
+          tone="salvia"
+          label="Erros para revisar"
+          value={errosLista.length ? String(errosPendentes) : null}
+          sub={errosLista.length ? `${errosLista.length - errosPendentes} já dominados` : "Aparecem quando você errar uma questão"}
+          to={href("caderno-de-erros")}
+        />
+        <ValueTile
+          icon={<ChartNoAxesCombined className="size-4" />}
+          tone="azul"
+          label="Acertos nos simulados"
+          value={mediaSimulados === null ? null : `${mediaSimulados}%`}
+          sub={mediaSimulados === null ? "Faça um simulado para ver" : `Média ${ultimosFinalizados.length === 1 ? "do último simulado" : `dos últimos ${ultimosFinalizados.length}`}`}
+          to={href("simulados")}
+        />
       </section>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -234,8 +256,51 @@ export default function DashboardPage() {
               )}
             </Card>
             <Card className="min-w-0">
-              <CardHeader icon={<ChartNoAxesCombined className="size-4" />} tone="lilas" title="Simulados" action={<PhaseBadge phase={5} />} />
-              <EmptyState title="Nenhum simulado feito" description="O desempenho dos seus simulados aparece aqui." />
+              <CardHeader
+                icon={<ChartNoAxesCombined className="size-4" />}
+                tone="lilas"
+                title="Simulados"
+                action={
+                  sims.length > 0 && (
+                    <a href={href("simulados")} className="text-[13px] text-accent hover:underline">
+                      Ver todos
+                    </a>
+                  )
+                }
+              />
+              {sims.length === 0 ? (
+                <EmptyState
+                  title="Nenhum simulado feito"
+                  description="Monte um simulado com as questões do banco."
+                  action={
+                    <ButtonLink href={href("simulados")} variant="soft" size="sm">
+                      Fazer um simulado
+                    </ButtonLink>
+                  }
+                />
+              ) : (
+                <ul className="flex flex-col gap-0.5">
+                  {[...sims.filter((x) => x.status === "andamento"), ...ultimosFinalizados].slice(0, 5).map((x) => (
+                    <li key={x.id}>
+                      <a href={href("simulado", x.id)} className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 hover:bg-surface-2">
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[13.5px] font-medium text-text">{x.titulo}</span>
+                          <span className="block text-[12px] text-muted">
+                            {x.status === "andamento"
+                              ? `Em andamento · ${Object.values(x.respostas).filter((r) => r.escolhida >= 0 || r.texto.trim()).length}/${x.questaoIds.length} respondidas`
+                              : `${relativeTime(x.finalizadoEm)} · ${formatarTempo(x.segundos)}`}
+                          </span>
+                        </span>
+                        {x.resultado && x.status === "finalizado" ? (
+                          <span className="shrink-0 text-[15px] font-medium text-text tabular-nums">{x.resultado.nota.toLocaleString("pt-BR")}%</span>
+                        ) : (
+                          <Play className="size-4 shrink-0 text-accent" aria-label="Continuar" />
+                        )}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </Card>
           </div>
         </div>
@@ -353,6 +418,27 @@ function StatTile({ icon, label, tone, phase }: { icon: React.ReactNode; label: 
       </p>
       <p className="mt-2 text-[13px] text-muted">{label}</p>
     </Card>
+  );
+}
+
+function ValueTile({ icon, label, tone, value, sub, to }: { icon: React.ReactNode; label: string; tone: Tone; value: string | null; sub: string; to: string }) {
+  return (
+    <a href={to} className="block rounded-[var(--radius-card)] transition hover:brightness-[0.98] dark:hover:brightness-110">
+      <Card className="h-full p-4">
+        <span className={cn("inline-flex size-8 items-center justify-center rounded-xl", TONE_CLASSES[tone])} aria-hidden>
+          {icon}
+        </span>
+        {value === null ? (
+          <p className="mt-4 font-display text-[26px] leading-none text-muted/70" aria-label="sem dados">
+            —
+          </p>
+        ) : (
+          <p className="mt-4 font-display text-[26px] leading-none text-text tabular-nums">{value}</p>
+        )}
+        <p className="mt-2 text-[13px] text-muted">{label}</p>
+        <p className="mt-0.5 text-[11.5px] text-muted">{sub}</p>
+      </Card>
+    </a>
   );
 }
 

@@ -20,26 +20,29 @@ Legenda: ✅ operacional · 🔌 depende de configuração externa · 🛠️ a 
 | Identidade visual, tema claro/escuro/automático, layout responsivo | ✅ | 1 | Automático acompanha o tema do claude.ai |
 | Menu lateral e navegação (computador, tablet, celular) | ✅ | 1 | |
 | Guia "Como usar" dentro da plataforma, com o roteiro para começar o semestre | ✅ | 4 | Menu → Como usar |
-| Painel com dados reais: progresso, disciplinas, próximas provas, trabalhos pendentes, aulas de hoje, apostilas, acessados recentemente, "continuar estudando" | ✅ | 2, 4 | Blocos de flashcards, revisões e simulados ficam vazios até as Fases 5 e 6; nenhum número é fictício |
+| Painel com dados reais: progresso, disciplinas, próximas provas, trabalhos pendentes, aulas de hoje, apostilas, simulados (acertos e em andamento), erros para revisar, acessados recentemente, "continuar estudando" | ✅ | 2, 4, 5 | O bloco de flashcards fica vazio até a Fase 6; nenhum número é fictício |
 | Personalização: nome da plataforma, cor de destaque, perfil, preferências de estudo | ✅ | 1 | Salvo na conta do claude.ai, em espaço privado |
 | Prompt de estudo salvo, editável, com histórico de versões | ✅ | 1 | Idem |
 | Indicador de salvamento e aviso quando nada está sendo salvo | ✅ | 1 | |
-| Exportação de dados (JSON) | ✅ | 2, 4 | Todos os cadastros, materiais (com anotações e links), preferências, prompt e apostilas (seções, grifos, notas e versões anteriores). Os arquivos enviados não entram: cada um é baixado pela Biblioteca |
+| Exportação de dados (JSON) | ✅ | 2, 4, 5 | Todos os cadastros, materiais (com anotações e links), preferências, prompt, apostilas (seções, grifos, notas e versões anteriores), banco de questões, histórico de respostas, simulados e caderno de erros (formato `plataforma-estudos/v4`). Os arquivos enviados não entram: cada um é baixado pela Biblioteca |
 | Cursos (graduação, residência, especialização, concurso…), semestres, disciplinas (cor, ícone, arquivamento), professores, unidades, aulas (status de estudo), avaliações (notas, média ponderada) | ✅ | 2 | Banco do artifact, sem limite de quantidade além do limite do banco (25 mil registros) |
 | Biblioteca: envio de PDF, imagens, vídeos, textos, Word e PowerPoint; links e anotações; etiquetas, favoritos, filtros | ✅ | 2 | Arquivos de até 20 MB. De Word e PowerPoint só o texto é guardado (o claude.ai não aceita esses formatos) |
 | Leitor de PDF, imagens e vídeos dentro da plataforma; texto de Word/PowerPoint por página/slide | ✅ | 2 | |
 | Extração do texto dos arquivos para a busca | ✅ | 2 | PDFs escaneados (só imagem) ficam marcados "sem texto" até serem lidos pela IA |
 | Leitura de PDF escaneado e de imagens (fotos de caderno, prints) pela IA | ✅ | 4 | Página por página, em lotes; salva a cada lote e continua de onde parou. Pode haver erros de leitura: o texto fica marcado "lido pela IA" |
-| Busca em toda a plataforma, sem diferença de acentos, com trechos e página do PDF | ✅ | 2, 4 | Busca também no texto dos arquivos e nas seções das apostilas |
+| Busca em toda a plataforma, sem diferença de acentos, com trechos e página do PDF | ✅ | 2, 4, 5 | Busca também no texto dos arquivos, nas seções das apostilas e nas questões |
 | Importar um backup exportado | 🛠️ | 8 | |
 | Geração de estudos por IA em etapas com o prompt de estudo (itens 1 a 14 e materiais extras), escolha dos materiais e do que gerar, progresso, pausa, "parar agora" e retomada | ✅ | 4 | Usa o Claude da própria conta (autorização do claude.ai na primeira vez), sem chave de API. Só avança com a aba aberta; o texto parcial de uma etapa interrompida não é guardado |
 | Separação entre conteúdo dos materiais (com arquivo e página) e conteúdo complementar | ✅ | 4 | A IA não acessa a internet: o complementar e a "Atualização científica" saem marcados como não verificados |
 | Apostilas interativas: sumário, tabelas, quadros de destaque, diagramas (Mermaid), grifos em 4 cores, notas, favoritos, seções estudadas, "continuar de onde parou", busca dentro da apostila | ✅ | 4 | Grifos precisam de navegador com CSS Highlight API (Chrome/Edge 105+, Safari 17.2+, Firefox 140+) |
-| Questões da apostila (20 objetivas, 5 discursivas, 5 casos) com conferência na hora e gabarito comentado | ✅ | 4 | As respostas ainda não são guardadas nem vão para o banco de questões (Fase 5) |
+| Questões da apostila (20 objetivas, 5 discursivas, 5 casos) com conferência na hora e gabarito comentado | ✅ | 4, 5 | Na apostila, a conferência não é guardada; o botão "Adicionar ao banco de questões" leva as questões para o banco, onde cada resposta entra no histórico |
 | Edição de seções com histórico de versões e restauração; gerar uma seção de novo; incorporar novos materiais | ✅ | 4 | |
 | Exportação da apostila em HTML (para ler e imprimir/salvar como PDF) e Markdown | ✅ | 4 | PDF pelo "Imprimir → Salvar como PDF" do navegador, abrindo o HTML baixado |
 | Nível do modelo por tarefa (rápido, padrão, avançado) | ✅ | 4 | Nas Configurações → IA |
-| Banco de questões, simulados, caderno de erros | 🛠️ | 5 | |
+| Banco de questões: objetivas (2 a 5 alternativas), discursivas e casos clínicos; cadastro manual, geração por IA a partir dos materiais e importação das apostilas (sem duplicar); filtros por disciplina, assunto, subassunto, dificuldade, tipo e situação (inéditas, respondidas, acertadas, erradas, favoritas); histórico de respostas | ✅ | 5 | Questões geradas pela IA podem ter erros: o aviso pede para conferir o gabarito |
+| Correção de respostas escritas pela IA e autoavaliação (acertei, em parte, errei) | ✅ | 5 | A IA sugere; quem marca o resultado é a estudante |
+| Simulados: uma ou várias disciplinas, assuntos, tipos, dificuldade, quantidade (até 120), questões inéditas/erradas/favoritas, cronômetro, embaralhar questões e alternativas, modo estudo e modo prova, salvar e continuar, resultado com gabarito comentado, refazer as erradas | ✅ | 5 | O cronômetro conta só com o simulado aberto; ao zerar, o simulado é finalizado sozinho. Em branco conta como erro; "em parte" vale metade |
+| Caderno de erros automático: alternativa marcada e correta, explicação (pela IA, sob pedido), teoria relacionada nas apostilas, tentativas e histórico, motivo e anotação, revisão direcionada (simulado com os pendentes), questões parecidas pela IA | ✅ | 5 | Sai das pendentes depois de 2 acertos seguidos (ou quando marcada como dominada) |
 | Flashcards com FSRS e cronograma/planejador | 🛠️ | 6 | Os flashcards gerados nas apostilas já aparecem nelas, mas só entram em baralhos com revisão espaçada na Fase 6 |
 | Desempenho e tutor | 🛠️ | 7 | |
 | Testes finais, revisão de segurança e de acessibilidade | 🛠️ | 8 | |
@@ -84,7 +87,7 @@ npm run teste:e2e    # build de teste + testes de ponta a ponta com Playwright (
 ```
 
 Os testes de ponta a ponta (`tests/e2e/`) abrem `dist-teste/` num Chromium e percorrem cada fase: configurações,
-cursos e biblioteca, geração e leitura de apostilas. As amostras (`tests/e2e/amostras/`) são fictícias. Capturas de
+cursos e biblioteca, geração e leitura de apostilas, banco de questões, simulados e caderno de erros. As amostras (`tests/e2e/amostras/`) são fictícias. Capturas de
 tela e arquivos baixados ficam em `tests/e2e/saida/` (fora do git). Rode um só com `node tests/e2e/rodar.cjs apostilas`.
 O Playwright precisa estar instalado (já vem nas sessões do Claude Code na nuvem; em outro computador:
 `npm i -D playwright && npx playwright install chromium`).
@@ -107,6 +110,7 @@ src/
     academic/           formulários e cartões de cursos, disciplinas, aulas e avaliações
     library/            envio de materiais, lista, leitor de PDF
     apostila/           leitor de Markdown, diagramas, seções, questões, painel de geração, diálogos
+    pratica/            questão (enunciado, alternativas, gabarito), responder, formulário, gerar com IA, importar
     dashboard/          blocos do painel inicial
     settings/           tela de configurações e editor do prompt
   pages/                páginas implementadas
@@ -120,6 +124,7 @@ src/
     ai/                 chamada ao Claude, prompt de estudo (versões) e regras fixas da plataforma
     apostila/           tipos, coleções, plano de etapas, prompts, execução, grifos, exportação
     library/ocr.ts      leitura de PDF escaneado e imagens pela IA
+    pratica/            banco de questões, histórico, simulados, caderno de erros, importação das apostilas, IA
     preferences/        preferências do usuário
     navigation.ts       páginas e itens do menu
     guia.ts             conteúdo da página "Como usar" (atualizar a cada fase)

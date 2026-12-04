@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { AlertTriangle, BookMarked, CheckCircle2, Circle, History, Loader2, Pencil, RefreshCw, Star } from "lucide-react";
+import { AlertTriangle, BookMarked, CheckCircle2, Circle, CircleHelp, History, Loader2, Pencil, RefreshCw, Star } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Button } from "@/components/ui/button";
 import type { ItemLeitura } from "@/lib/apostila/plan";
@@ -22,6 +22,8 @@ export type AcoesSecao = {
   onEditar?: () => void;
   onHistorico?: () => void;
   onRegerar?: () => void;
+  /** Seções de questões: quantas ainda não estão no banco de questões. */
+  banco?: { faltam: number; total: number; importar: () => void };
 };
 
 /** Uma seção da apostila (ou o espaço dela, enquanto não é gerada). */
@@ -115,11 +117,21 @@ export const SecaoBloco = memo(function SecaoBloco({
       )}
       <div data-secao-texto={item.id}>{corpo}</div>
       {temConteudo && (
-        <div className="mt-5" data-nao-exportar>
+        <div className="mt-5 flex flex-wrap items-center gap-2" data-nao-exportar data-sem-grifo>
           <Button size="sm" variant={acoes.estudada ? "soft" : "outline"} onClick={acoes.onEstudada} aria-pressed={acoes.estudada}>
             {acoes.estudada ? <CheckCircle2 className="size-4" aria-hidden /> : <Circle className="size-4" aria-hidden />}
             {acoes.estudada ? "Estudada" : "Marcar como estudada"}
           </Button>
+          {acoes.banco &&
+            (acoes.banco.faltam ? (
+              <Button size="sm" variant="outline" onClick={acoes.banco.importar}>
+                <CircleHelp className="size-4" aria-hidden /> Adicionar ao banco de questões ({acoes.banco.faltam})
+              </Button>
+            ) : (
+              <a href="#questoes" className="inline-flex items-center gap-1.5 px-2 text-[13px] text-muted hover:text-text">
+                <CheckCircle2 className="size-4 text-salvia" aria-hidden /> No banco de questões
+              </a>
+            ))}
         </div>
       )}
     </section>

@@ -20,6 +20,10 @@ import { abrirApostilaEm } from "@/lib/apostila/preselecao";
 import { dadosMd } from "@/lib/apostila/render-md";
 import type { Apostila } from "@/lib/apostila/types";
 import { TONE_CLASSES } from "@/components/ui/card";
+import { CircleHelp } from "lucide-react";
+import { questoes } from "@/lib/pratica/store";
+import { resumoTexto } from "@/lib/pratica/navegar";
+import { TIPO_QUESTAO_LABEL } from "@/lib/pratica/types";
 
 /** A última busca continua aqui ao voltar de um resultado. */
 let lastQuery = "";
@@ -132,6 +136,7 @@ export default function BuscaPage() {
   const { texts, pending: pendingMat } = useMaterialTexts(ts.length > 0, mats);
   const aps = apostilas.useAll();
   const { texts: apTexts, pending: pendingAp } = useApostilaTexts(ts.length > 0, aps);
+  const qs = questoes.useAll();
   const pending = pendingMat + pendingAp;
 
   useEffect(() => {
@@ -258,6 +263,27 @@ export default function BuscaPage() {
     add("Apostilas", apResults);
 
     add(
+      "Questões",
+      qs
+        .filter((q) => match(q.enunciado, q.assunto, q.subassunto, ...q.alternativas, ...q.perguntas, q.comentario, q.respostaModelo))
+        .map((q) => {
+          const corpo = [q.enunciado, ...q.alternativas, q.comentario, q.respostaModelo].join(" — ");
+          return {
+            key: q.id,
+            title: resumoTexto(q.enunciado, 110),
+            href: href("questao", q.id),
+            meta: [TIPO_QUESTAO_LABEL[q.tipo], discName.get(q.disciplinaId), q.assunto].filter(Boolean).join(" · "),
+            icon: (
+              <span className={`inline-flex size-7 items-center justify-center rounded-lg ${TONE_CLASSES.azul}`} aria-hidden>
+                <CircleHelp className="size-4" />
+              </span>
+            ),
+            segs: snippet(corpo, ts),
+          };
+        }),
+    );
+
+    add(
       "Semestres e períodos",
       pers.filter((p) => match(p.nome)).map((p) => ({ key: p.id, title: p.nome, href: href("periodo", p.id), meta: progs.find((g) => g.id === p.programaId)?.nome ?? "" })),
     );
@@ -282,13 +308,13 @@ export default function BuscaPage() {
         })),
     );
     return out;
-  }, [ts, progs, pers, discs, profs, units, lessons, assessments, mats, texts, aps, apTexts]);
+  }, [ts, progs, pers, discs, profs, units, lessons, assessments, mats, texts, aps, apTexts, qs]);
 
   const total = groups.reduce((n, g) => n + g.items.length, 0);
 
   return (
     <>
-      <PageHeader title="Busca" description="Procura em disciplinas, aulas, avaliações, materiais, apostilas e no texto dos arquivos enviados. Acentos e maiúsculas não fazem diferença." />
+      <PageHeader title="Busca" description="Procura em disciplinas, aulas, avaliações, materiais, apostilas, questões e no texto dos arquivos enviados. Acentos e maiúsculas não fazem diferença." />
       <form role="search" onSubmit={(e) => e.preventDefault()} className="relative mb-6 max-w-3xl">
         <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" aria-hidden />
         <TextInput

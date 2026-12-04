@@ -98,7 +98,7 @@ O prompt de estudo pede um documento muito longo. A plataforma divide em etapas,
 | n+6, n+7 | 11. 20 questões objetivas | JSON, em duas etapas de 10 (para a segunda não repetir a primeira) |
 | n+8 | 12. 5 discursivas | JSON |
 | n+9 | 13. 5 casos clínicos avaliativos | JSON |
-| — | 14. Gabarito comentado | Vem junto de cada questão; a apostila mostra o gabarito depois da última seção de questões. Envio ao banco de questões: Fase 5 |
+| — | 14. Gabarito comentado | Vem junto de cada questão; a apostila mostra o gabarito depois da última seção de questões. "Adicionar ao banco de questões" leva as questões e o gabarito para o banco (Fase 5) |
 
 Os outros tipos (resumo rápido, mapas mentais, fluxogramas, flashcards, revisão de véspera, checklist) usam o
 mesmo prompt como base pedagógica, mais uma instrução específica do tipo. Mapas mentais e fluxogramas saem em
@@ -107,23 +107,26 @@ Mermaid (texto que vira diagrama).
 ## 2. Mapa de páginas
 
 Cada página é uma âncora. Implementadas até agora: início, cursos, período, disciplina, biblioteca, material,
-busca, estudos com IA, apostilas, apostila e configurações.
+busca, estudos com IA, apostilas, apostila, banco de questões, questão, simulados, simulado, caderno de erros,
+como usar e configurações.
 
 | Área | Âncora | Dentro da página |
 |---|---|---|
 | Início | `#inicio` | |
 | Cursos | `#cursos` | cursos com seus semestres; professores |
 | Semestre | `#periodo-<id>` | disciplinas ativas e arquivadas |
-| Disciplina | `#disciplina-<id>` | abas Aulas (por unidade), Avaliações, Materiais, Estudos com IA, Sobre |
+| Disciplina | `#disciplina-<id>` | abas Aulas (por unidade), Avaliações, Materiais, Estudos com IA, Prática, Sobre |
 | Biblioteca | `#biblioteca` | lista com filtros, envio de arquivos |
 | Material | `#material-<id>` | leitor (PDF, imagem, vídeo, texto), edição, anotação, leitura pela IA, "gerar estudo", apostilas que o usam |
 | Busca | `#busca` | |
 | Estudos com IA | `#estudos-ia` | escolher materiais e conteúdos, gerar; gerações em andamento |
 | Apostilas | `#apostilas` | lista com busca e filtros (disciplina, situação) |
 | Apostila | `#apostila-<id>` | painel da geração, sumário, leitor, grifos, notas, busca, versões, incorporar, exportar |
-| Questões | `#questoes` | nova questão, detalhe |
-| Simulados | `#simulados` | configurar, fazer, resultado |
-| Caderno de erros | `#caderno-de-erros` | |
+| Banco de questões | `#questoes` | lista com filtros e busca; nova questão, gerar com a IA, importar das apostilas, simulado com as filtradas |
+| Questão | `#questao-<id>` | responder, gabarito, correção pela IA, histórico, teoria relacionada, editar, favoritar, excluir |
+| Simulados | `#simulados` | configurar; em andamento; finalizados |
+| Simulado | `#simulado-<id>` | fazer (cronômetro, grade de questões, salvar e sair, finalizar); resultado com gabarito, refazer as erradas |
+| Caderno de erros | `#caderno-de-erros` | erros pendentes e dominados, filtros, motivo e anotação, explicação da IA, revisão direcionada, questões parecidas |
 | Flashcards | `#flashcards` | baralhos, revisão |
 | Cronograma | `#cronograma` | dia/semana/mês, planejador |
 | Desempenho | `#desempenho` | |
@@ -143,7 +146,10 @@ são documentos, ímpar são coleções).
 | `bib/materiais` (+ arquivos em `assets`) | biblioteca; original e texto extraído (JSON) como arquivos; origem do texto (arquivo ou lido pela IA) | 2, 4 ✅ |
 | `ia/apostilas` | cada apostila: materiais, conteúdos escolhidos, orientação, etapas e situação da geração, análise, seções estudadas e favoritas, última seção lida | 4 ✅ |
 | `ia/apostilas/<id>/secoes`, `.../anotacoes`, `.../versoes` | texto de cada seção (até 150 mil caracteres), grifos e notas, versões anteriores das seções; abertos só quando a apostila é aberta | 4 ✅ |
-| `questoes`, `tentativas`, `simulados`, `notas-de-erro` | prática | 5 |
+| `pratica/questoes` | banco de questões (tipo, disciplina, assunto, subassunto, dificuldade, enunciado, alternativas, gabarito, origem, favorita). Ids das importadas: `ap` + código do conteúdo, para não duplicar | 5 ✅ |
+| `pratica/historico` | um documento por questão (mesmo id): últimas 60 tentativas (resultado, alternativa, modo, simulado, tempo; texto e correção só nas 10 mais recentes). Fica mesmo se a questão for excluída, para o desempenho | 5 ✅ |
+| `pratica/simulados` | configuração, questões e ordem das alternativas, respostas, posição atual, tempo, resultado | 5 ✅ |
+| `pratica/erros` | caderno de erros, um documento por questão: vezes errada, última resposta, motivo, anotação, explicação da IA, situação e acertos seguidos | 5 ✅ |
 | `baralhos`, `cartoes`, `revisoes`, `eventos`, `metas`, `sessoes` | flashcards e agenda | 6 |
 | `conversas`, `conversas/<id>/mensagens` | tutor | 7 |
 
@@ -189,16 +195,20 @@ Nenhum. Tudo roda no claude.ai: hospedagem, banco, arquivos e IA.
   daquela etapa, com aviso na seção. Nesses casos, gere apostilas menores (por unidade ou aula).
 - **PPTX e DOCX:** só o texto é guardado (imagens e formatação se perdem); para ter o arquivo completo, exportar
   para PDF antes de enviar.
-- **Exportação:** o JSON leva todos os cadastros, mas não os arquivos enviados (cada um é baixado pela página do
-  material). Importar um backup fica para a Fase 8.
+- **Exportação:** o JSON leva todos os cadastros, apostilas e a prática, mas não os arquivos enviados (cada um é
+  baixado pela página do material). Importar um backup fica para a Fase 8.
 - **Geração em etapas** só avança com a página aberta; fechada, pausa e retoma depois. O texto parcial da etapa
   interrompida não é guardado: ela recomeça.
 - **Exportação em PDF:** o claude.ai bloqueia a impressão pela página; a apostila é baixada em HTML (com tabelas,
   quadros e diagramas) e, aberta no navegador, vira PDF por "Imprimir → Salvar como PDF". Também em Markdown.
 - **Grifos** dependem da CSS Custom Highlight API (Chrome/Edge 105+, Safari 17.2+, Firefox 140+); em navegadores
   sem ela, a apostila avisa e os grifos ficam só na lista de anotações.
-- **Questões e flashcards das apostilas:** a conferência é na hora e não fica guardada até a Fase 5 (banco de
-  questões, simulados, caderno de erros); os flashcards entram em baralhos com FSRS na Fase 6.
+- **Questões das apostilas:** a conferência dentro da apostila não fica guardada; para ter histórico, simulados e
+  caderno de erros, use "Adicionar ao banco de questões". Os flashcards entram em baralhos com FSRS na Fase 6.
+- **Simulados:** o cronômetro conta só com o simulado aberto (fechar a página pausa). Respostas escritas têm limite
+  de tamanho para o simulado caber num documento do banco (4.000 caracteres com até 37 questões; menos em
+  simulados maiores, até 1.250 com 120 questões).
+- **Correção pela IA** das respostas escritas é uma sugestão; o resultado que conta é o marcado pela estudante.
 - **Sem backup automático:** usar a exportação de dados periodicamente.
 
 ## 8. Fases
@@ -208,7 +218,7 @@ Nenhum. Tudo roda no claude.ai: hospedagem, banco, arquivos e IA.
 | 1 | Identidade visual, navegação, dashboard, configurações, prompt de estudo, publicação no claude.ai | ✅ |
 | 2 + 3 | Estrutura acadêmica, biblioteca (arquivos), busca, exportação completa | ✅ |
 | 4 | IA: geração em etapas, apostilas, leitura de PDF escaneado | ✅ |
-| 5 | Questões, simulados, caderno de erros | próxima |
-| 6 | Flashcards (FSRS), cronograma e planejador | |
+| 5 | Questões, simulados, caderno de erros | ✅ |
+| 6 | Flashcards (FSRS), cronograma e planejador | próxima |
 | 7 | Desempenho e tutor | |
 | 8 | Testes, segurança, responsividade, acessibilidade | |

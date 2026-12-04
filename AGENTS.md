@@ -23,8 +23,10 @@
 - Texto que vem dos dados (títulos, trechos, texto extraído) é sempre exibido como texto, nunca como HTML.
   Markdown da IA passa por `src/components/apostila/markdown.tsx` (tokens do `marked` → React; só links https).
 - IA: toda chamada passa por `src/lib/ai/` e `src/lib/apostila/prompts.ts` (prompt de estudo + regras da
-  plataforma). Sem novas tentativas automáticas; erro explicado à pessoa; nada simulado no build publicado.
+  plataforma; `src/lib/pratica/ia.ts` monta na mesma ordem). Sem novas tentativas automáticas; erro explicado à pessoa; nada simulado no build publicado.
 - Antes de publicar: `npm run check` (tsc + ESLint) e `npm run teste:e2e` (Playwright sobre `dist-teste/`, com banco,
   arquivos e IA simulados). Funcionalidade nova ganha verificações num teste de `tests/e2e/` (um arquivo por fase).
+- Prática: toda resposta (avulsa ou em simulado) passa por `registrarTentativa` (`src/lib/pratica/registro.ts`),
+  que grava o histórico e o caderno de erros. Em branco não é registrado.
 - Funcionalidade nova também entra no guia (`src/lib/guia.ts`), em passos curtos.
 - Ao concluir uma fase, atualizar a tabela de status do README e a seção 8 de `docs/ARQUITETURA.md`.

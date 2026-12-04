@@ -8,8 +8,9 @@ import type { Preferences } from "@/lib/preferences/types";
 import type { StudyPromptVersion } from "@/lib/ai/study-prompt-store";
 import { apostilas, carregarSub } from "@/lib/apostila/store";
 import type { Anotacao, Secao, VersaoSecao } from "@/lib/apostila/types";
+import { erros, historicos, questoes, simulados } from "@/lib/pratica/store";
 
-const COLLECTIONS = { programas, periodos, disciplinas, professores, unidades, aulas, avaliacoes, materiais, apostilas };
+const COLLECTIONS = { programas, periodos, disciplinas, professores, unidades, aulas, avaliacoes, materiais, apostilas, questoes, historicos, erros, simulados };
 
 export async function buildExport(prefs: Preferences, prompt: { active: number; versions: StudyPromptVersion[] }) {
   const cols = Object.values(COLLECTIONS);
@@ -30,10 +31,10 @@ export async function buildExport(prefs: Preferences, prompt: { active: number; 
     conteudoApostilas.push({ ...a, secoes, anotacoes, versoesAnteriores: versoes });
   }
   return {
-    formato: "plataforma-estudos/v3",
+    formato: "plataforma-estudos/v4",
     exportadoEm: new Date().toISOString(),
     observacao:
-      "Os arquivos enviados (PDF, imagens, vídeos) não estão neste arquivo; baixe cada um pela Biblioteca. Anotações, links, todos os cadastros e as apostilas (com seções, grifos e versões anteriores) estão incluídos.",
+      "Os arquivos enviados (PDF, imagens, vídeos) não estão neste arquivo; baixe cada um pela Biblioteca. Anotações, links, todos os cadastros, as apostilas (com seções, grifos e versões anteriores), o banco de questões, o histórico de respostas, os simulados e o caderno de erros estão incluídos.",
     preferencias: prefs,
     promptDeEstudo: { versaoAtiva: prompt.active, versoes: prompt.versions },
     academico: {
@@ -47,5 +48,11 @@ export async function buildExport(prefs: Preferences, prompt: { active: number; 
     },
     biblioteca: { materiais: materiais.all() },
     estudosComIa: { apostilas: conteudoApostilas },
+    pratica: {
+      questoes: questoes.all(),
+      historicoDeRespostas: historicos.all(),
+      simulados: simulados.all(),
+      cadernoDeErros: erros.all(),
+    },
   };
 }

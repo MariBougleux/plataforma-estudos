@@ -263,8 +263,8 @@ function DataSection() {
           <div className="min-w-0 flex-1">
             <p className="text-[13.5px] font-medium text-text">Exportar dados</p>
             <p className="text-[12.5px] text-muted">
-              Cursos, disciplinas, aulas, avaliações, materiais (com anotações e links), preferências e todas as versões do prompt. Os arquivos
-              enviados não entram: baixe cada um pela Biblioteca.
+              Cursos, disciplinas, aulas, avaliações, materiais (com anotações e links), apostilas, questões, simulados, caderno de erros,
+              preferências e todas as versões do prompt. Os arquivos enviados não entram: baixe cada um pela Biblioteca.
             </p>
             {exportMsg && (
               <p className="mt-1 text-[12.5px] text-text" role="status">

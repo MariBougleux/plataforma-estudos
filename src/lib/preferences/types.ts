@@ -14,7 +14,7 @@ export type ThemePref = (typeof THEMES)[number];
 
 export type StudyPeriod = "manha" | "tarde" | "noite" | "variado";
 
-export const AI_TASKS = ["leitura", "analise", "teoria", "questoes", "extras"] as const;
+export const AI_TASKS = ["leitura", "analise", "teoria", "questoes", "extras", "correcao"] as const;
 export type AiTask = (typeof AI_TASKS)[number];
 export const AI_TASK_LABELS: Record<AiTask, { label: string; hint: string }> = {
   leitura: { label: "Leitura de páginas escaneadas e imagens", hint: "Transcreve o texto e descreve figuras e tabelas." },
@@ -22,6 +22,7 @@ export const AI_TASK_LABELS: Record<AiTask, { label: string; hint: string }> = {
   teoria: { label: "Desenvolvimento dos assuntos", hint: "Teoria, medicamentos, diagnósticos de Enfermagem, protocolos, tabelas e casos." },
   questoes: { label: "Questões, casos avaliativos e gabarito", hint: "Objetivas, discursivas e casos clínicos." },
   extras: { label: "Resumos, mapas, fluxogramas, flashcards e revisões", hint: "Conteúdos complementares da apostila." },
+  correcao: { label: "Correção de respostas e explicação de erros", hint: "Corrige discursivas e explica por que uma alternativa está errada." },
 };
 export const MODEL_TIERS = ["quick", "default", "complex"] as const;
 export type ModelTierPref = (typeof MODEL_TIERS)[number];
@@ -58,6 +59,6 @@ export const DEFAULT_PREFERENCES: Preferences = {
   dailyGoalMinutes: 120,
   studyPeriod: "variado",
   focusBlockMinutes: 50,
-  aiTiers: { leitura: "default", analise: "default", teoria: "default", questoes: "default", extras: "default" },
+  aiTiers: { leitura: "default", analise: "default", teoria: "default", questoes: "default", extras: "default", correcao: "default" },
   iaUsadaEm: "",
 };

@@ -176,6 +176,35 @@ function responder(prompt: string): { text: string; json: boolean } {
       json: true,
     };
   }
+  // Prática (banco de questões, correção e explicação de erro).
+  const banco = /Elabore exatamente (\d+) quest\S+ inéditas? do tipo ([^\n]+?) para o banco de questões/.exec(prompt);
+  if (banco) {
+    const n = Number(banco[1]);
+    const tipo = banco[2].startsWith("objetiva") ? "objetiva" : banco[2].startsWith("discursiva") ? "discursiva" : "caso";
+    const assunto = /para o banco de questões sobre "([^"]+)"/.exec(prompt)?.[1] ?? "Assunto gerado";
+    const lista = Array.from({ length: n }, (_, i) =>
+      tipo === "objetiva"
+        ? {
+            enunciado: `TESTE LOCAL — questão gerada ${i + 1} sobre ${assunto}.`,
+            alternativas: ["Alternativa um", "Alternativa dois", "Alternativa três", "Alternativa quatro"],
+            correta: (i + 1) % 4,
+            justificativas: ["Porque um.", "Porque dois.", "Porque três.", "Porque quatro."],
+            comentario: "Comentário simulado.",
+            assunto,
+            subassunto: "Subassunto simulado",
+            dificuldade: ["facil", "media", "dificil"][i % 3],
+            fonte: fonte(prompt).includes("material de teste") ? "" : fonte(prompt),
+          }
+        : tipo === "discursiva"
+          ? { enunciado: `TESTE LOCAL — discursiva gerada ${i + 1}.`, respostaModelo: "Resposta-modelo simulada.", criterios: ["Critério A", "Critério B"], assunto, subassunto: "", dificuldade: "media", fonte: "" }
+          : { enunciado: `**Caso gerado ${i + 1}** — paciente fictício, 45 anos (TESTE LOCAL).`, perguntas: ["Qual a prioridade?", "Qual o diagnóstico de Enfermagem?"], respostaModelo: "Resolução simulada.", assunto, subassunto: "", dificuldade: "dificil", fonte: "" },
+    );
+    return { text: JSON.stringify({ questoes: lista }), json: true };
+  }
+  if (/Corrija a resposta da estudante/.test(prompt))
+    return { text: JSON.stringify({ resultado: "parcial", correcao: "TESTE LOCAL: correção simulada. Faltou citar a prioridade." }), json: true };
+  if (/Explique o erro da estudante/.test(prompt))
+    return { text: "TESTE LOCAL: explicação simulada do erro.\n\n> [!DICA] Dica simulada para lembrar.", json: false };
   if (/^Esta imagem/.test(prompt))
     return {
       text: "TESTE LOCAL: transcrição simulada da imagem.",

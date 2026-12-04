@@ -32,7 +32,7 @@ export const GUIA: SecaoGuia[] = [
       { texto: "Cada aula tem um status (a estudar, estudando, estudada). O progresso da disciplina vem daí." },
       { texto: "Em Avaliações, registre data, peso e nota: a média ponderada é calculada sozinha e as próximas provas aparecem no início." },
       { texto: "Disciplina terminada pode ser arquivada: some das listas, mas nada é apagado." },
-      { texto: "A busca (lupa no alto) encontra disciplinas, aulas, materiais, o texto dos PDFs e as apostilas, sem se preocupar com acentos.", rota: "busca", rotulo: "Busca" },
+      { texto: "A busca (lupa no alto) encontra disciplinas, aulas, materiais, o texto dos PDFs, as apostilas e as questões, sem se preocupar com acentos.", rota: "busca", rotulo: "Busca" },
     ],
   },
   {
@@ -76,6 +76,26 @@ export const GUIA: SecaoGuia[] = [
       { texto: "Para mudar o texto, use o lápis da seção: a versão anterior fica no histórico e pode ser restaurada." },
       { texto: "Material novo sobre o mesmo tema? “Incorporar materiais” acrescenta o que ele traz sem apagar o que já existe." },
       { texto: "Para ter em PDF: “Exportar” → HTML, abra o arquivo baixado no navegador e use Imprimir → Salvar como PDF." },
+    ],
+  },
+  {
+    id: "praticar",
+    titulo: "Praticar: questões, simulados e erros",
+    tom: "azul",
+    resumo: "Responder, errar, entender o erro e responder de novo até acertar.",
+    itens: [
+      { texto: "Monte o banco de questões: “Importar das apostilas” traz as questões já geradas; “Gerar com a IA” cria novas a partir dos materiais; “Nova questão” é para as que você copiar de provas antigas.", rota: "questoes", rotulo: "Banco de questões" },
+      { texto: "Filtre por disciplina, assunto, tipo, dificuldade e situação (inéditas, acertadas, erradas, favoritas). Cada resposta fica no histórico da questão." },
+      { texto: "Nas discursivas e nos casos, escreva a resposta, veja o gabarito e diga como foi. “Corrigir com a IA” dá uma segunda opinião; quem decide é você." },
+      { texto: "No simulado, escolha disciplinas, assuntos, quantidade, cronômetro e o modo: estudo (gabarito a cada questão) ou prova (gabarito só no fim). “Salvar e sair” guarda onde parou.", rota: "simulados", rotulo: "Simulados" },
+      { texto: "No resultado, veja o gabarito comentado e use “Refazer as erradas”." },
+      { texto: "Toda questão errada vai sozinha para o caderno de erros, com a alternativa marcada e a certa. Anote o motivo, peça a explicação da IA e abra a teoria relacionada.", rota: "caderno-de-erros", rotulo: "Caderno de erros" },
+      { texto: "“Revisão direcionada” monta um simulado só com os erros pendentes. Depois de 2 acertos seguidos, o erro conta como dominado." },
+    ],
+    dicas: [
+      "Questões geradas pela IA podem ter erros: confira o gabarito com o material antes de confiar.",
+      "O cronômetro conta só enquanto o simulado está aberto.",
+      "A aba “Prática” de cada disciplina mostra quantas questões você já respondeu e o percentual de acertos.",
     ],
   },
   {

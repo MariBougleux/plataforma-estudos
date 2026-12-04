@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { apostilas } from "@/lib/apostila/store";
 import { novoEstudoCom } from "@/lib/apostila/preselecao";
 import { ApostilaCard } from "@/components/apostila/apostila-card";
-import { Sparkles } from "lucide-react";
+import { CircleHelp, NotebookPen, Sparkles, Timer } from "lucide-react";
+import { erros, historicos, questoes } from "@/lib/pratica/store";
+import { PESO_RESULTADO } from "@/lib/pratica/registro";
+import { abrirQuestoesCom, novoSimuladoCom } from "@/lib/pratica/navegar";
 import { Archive, ArchiveRestore, ArrowDown, ArrowUp, CheckCircle2, Circle, CircleDot, FileText, Pencil, Plus, Trash2 } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Button } from "@/components/ui/button";
@@ -30,7 +33,7 @@ import { href, navigate } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { DependentsMessage } from "./cursos";
 
-type Tab = "aulas" | "avaliacoes" | "materiais" | "estudos" | "sobre";
+type Tab = "aulas" | "avaliacoes" | "materiais" | "estudos" | "pratica" | "sobre";
 const lastTab = new Map<string, Tab>();
 
 export default function DisciplinaPage({ id }: { id: string }) {
@@ -42,6 +45,7 @@ export default function DisciplinaPage({ id }: { id: string }) {
   const myAval = avaliacoes.useAll().filter((a) => a.disciplinaId === id);
   const myMat = materiais.useAll().filter((m) => m.disciplinaId === id);
   const myAps = apostilas.useAll().filter((a) => a.disciplinaId === id);
+  const myQs = questoes.useAll().filter((q) => q.disciplinaId === id);
   const profs = professores.useAll();
   const [tab, setTabState] = useState<Tab>(lastTab.get(id) ?? "aulas");
   const setTab = (t: Tab) => (lastTab.set(id, t), setTabState(t));
@@ -103,6 +107,7 @@ export default function DisciplinaPage({ id }: { id: string }) {
           { id: "avaliacoes", label: "Avaliações", count: myAval.length },
           { id: "materiais", label: "Materiais", count: myMat.length },
           { id: "estudos", label: "Estudos com IA", count: myAps.length },
+          { id: "pratica", label: "Prática", count: myQs.length },
           { id: "sobre", label: "Sobre" },
         ]}
       />
@@ -134,6 +139,7 @@ export default function DisciplinaPage({ id }: { id: string }) {
           )}
         </section>
       )}
+      {tab === "pratica" && <PraticaTab id={d.id} total={myQs.length} />}
       {tab === "sobre" && <AboutTab d={d} onEdit={() => setDlg("editar")} onDelete={() => setDlg("excluir")} />}
 
       {dlg === "editar" && <SubjectDialog item={d} periodoId={d.periodoId} onClose={() => setDlg(null)} />}
@@ -150,6 +156,44 @@ export default function DisciplinaPage({ id }: { id: string }) {
         />
       )}
     </>
+  );
+}
+
+/** Resumo da prática na disciplina (dados reais do histórico de respostas). */
+function PraticaTab({ id, total }: { id: string; total: number }) {
+  const hist = historicos.useAll().filter((h) => h.disciplinaId === id && h.tentativas.length);
+  const pendentes = erros.useAll().filter((e) => e.disciplinaId === id && e.status === "pendente").length;
+  const tentativas = hist.flatMap((h) => h.tentativas);
+  const pct = tentativas.length ? Math.round((tentativas.reduce((n, t) => n + PESO_RESULTADO[t.resultado], 0) / tentativas.length) * 100) : null;
+  const itens = [
+    ["Questões no banco", String(total)],
+    ["Já respondidas", String(hist.length)],
+    ["Acertos", pct === null ? "—" : `${pct}%`],
+    ["Erros pendentes", String(pendentes)],
+  ];
+  return (
+    <section className="flex flex-col gap-4">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {itens.map(([rotulo, v]) => (
+          <div key={rotulo} className="rounded-2xl border border-border bg-surface px-4 py-3">
+            <dt className="text-[12.5px] text-muted">{rotulo}</dt>
+            <dd className="mt-1 text-[22px] font-medium text-text tabular-nums">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      {pct !== null && <p className="text-[12.5px] text-muted">Acertos sobre {tentativas.length} respostas; “certa em parte” vale metade.</p>}
+      <div className="flex flex-wrap gap-2">
+        <Button variant="soft" onClick={() => abrirQuestoesCom({ disciplinaId: id })}>
+          <CircleHelp className="size-4" aria-hidden /> Questões desta disciplina
+        </Button>
+        <Button variant="outline" onClick={() => novoSimuladoCom({ disciplinaIds: [id] })} disabled={!total}>
+          <Timer className="size-4" aria-hidden /> Simulado desta disciplina
+        </Button>
+        <a href={href("caderno-de-erros")} className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-muted hover:bg-surface-2 hover:text-text">
+          <NotebookPen className="size-4" aria-hidden /> Caderno de erros
+        </a>
+      </div>
+    </section>
   );
 }
 
