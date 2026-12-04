@@ -1,12 +1,15 @@
 /**
  * Exclusões que afetam itens ligados (para não deixar nada solto).
- * Materiais, apostilas e questões nunca são apagados junto: só deixam de estar
- * ligados à disciplina ou aula.
+ * Materiais, apostilas, questões, baralhos, compromissos do cronograma e o tempo
+ * de estudo registrado nunca são apagados junto: só deixam de estar ligados à
+ * disciplina ou aula.
  */
 import { aulas, avaliacoes, disciplinas, periodos, professores, programas, unidades } from "@/lib/academic/store";
 import { materiais } from "@/lib/library/store";
 import { apostilas } from "@/lib/apostila/store";
 import { erros, historicos, questoes } from "@/lib/pratica/store";
+import { baralhos } from "@/lib/flashcards/store";
+import { eventos, sessoes } from "@/lib/agenda/store";
 import { nowIso } from "@/lib/data/ids";
 import type { Collection } from "@/lib/data/collection";
 
@@ -28,7 +31,7 @@ export function deleteDisciplina(id: string) {
   for (const m of materiais.all())
     if (m.disciplinaId === id) materiais.update(m.id, { disciplinaId: "", aulaId: "", atualizadoEm: nowIso() });
   // Estas coleções podem ainda não ter carregado: desliga quando carregarem.
-  for (const col of [apostilas, questoes, historicos, erros] as Collection<{ id: string; disciplinaId: string }>[])
+  for (const col of [apostilas, questoes, historicos, erros, baralhos, eventos, sessoes] as Collection<{ id: string; disciplinaId: string }>[])
     void col.whenLoaded().then(() => {
       for (const x of col.all()) if (x.disciplinaId === id) col.update(x.id, { disciplinaId: "" });
     });

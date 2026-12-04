@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { apostilas } from "@/lib/apostila/store";
 import { novoEstudoCom } from "@/lib/apostila/preselecao";
 import { ApostilaCard } from "@/components/apostila/apostila-card";
-import { CircleHelp, NotebookPen, Sparkles, Timer } from "lucide-react";
+import { CircleHelp, Layers, NotebookPen, Sparkles, Timer } from "lucide-react";
+import { contar, novosRestantesHoje } from "@/lib/flashcards/fila";
+import { revisar } from "@/lib/flashcards/navegar";
+import { baralhos, cartoes, useDiaDeHoje } from "@/lib/flashcards/store";
+import { usePreferences } from "@/lib/preferences/store";
 import { erros, historicos, questoes } from "@/lib/pratica/store";
 import { PESO_RESULTADO } from "@/lib/pratica/registro";
 import { abrirQuestoesCom, novoSimuladoCom } from "@/lib/pratica/navegar";
@@ -163,6 +167,12 @@ export default function DisciplinaPage({ id }: { id: string }) {
 function PraticaTab({ id, total }: { id: string; total: number }) {
   const hist = historicos.useAll().filter((h) => h.disciplinaId === id && h.tentativas.length);
   const pendentes = erros.useAll().filter((e) => e.disciplinaId === id && e.status === "pendente").length;
+  const decks = baralhos.useAll().filter((b) => b.disciplinaId === id);
+  const deckIds = new Set(decks.map((b) => b.id));
+  const cards = cartoes.useAll().filter((c) => deckIds.has(c.baralhoId));
+  const prefs = usePreferences();
+  const diaFlash = useDiaDeHoje();
+  const flash = contar(cards, novosRestantesHoje(prefs.flashNovosPorDia, diaFlash));
   const tentativas = hist.flatMap((h) => h.tentativas);
   const pct = tentativas.length ? Math.round((tentativas.reduce((n, t) => n + PESO_RESULTADO[t.resultado], 0) / tentativas.length) * 100) : null;
   const itens = [
@@ -170,10 +180,12 @@ function PraticaTab({ id, total }: { id: string; total: number }) {
     ["Já respondidas", String(hist.length)],
     ["Acertos", pct === null ? "—" : `${pct}%`],
     ["Erros pendentes", String(pendentes)],
+    ["Flashcards", String(cards.length)],
+    ["Flashcards para hoje", String(flash.paraHoje + flash.novosHoje)],
   ];
   return (
     <section className="flex flex-col gap-4">
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {itens.map(([rotulo, v]) => (
           <div key={rotulo} className="rounded-2xl border border-border bg-surface px-4 py-3">
             <dt className="text-[12.5px] text-muted">{rotulo}</dt>
@@ -189,10 +201,26 @@ function PraticaTab({ id, total }: { id: string; total: number }) {
         <Button variant="outline" onClick={() => novoSimuladoCom({ disciplinaIds: [id] })} disabled={!total}>
           <Timer className="size-4" aria-hidden /> Simulado desta disciplina
         </Button>
+        <Button variant="outline" onClick={() => revisar({ disciplinaId: id })} disabled={!(flash.paraHoje + flash.novosHoje)}>
+          <Layers className="size-4" aria-hidden /> Revisar os flashcards
+        </Button>
         <a href={href("caderno-de-erros")} className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-muted hover:bg-surface-2 hover:text-text">
           <NotebookPen className="size-4" aria-hidden /> Caderno de erros
         </a>
       </div>
+      {decks.length > 0 && (
+        <p className="text-[13px] text-muted">
+          Baralhos:{" "}
+          {decks.map((b, i) => (
+            <span key={b.id}>
+              {i > 0 && ", "}
+              <a href={href("baralho", b.id)} className="text-accent hover:underline">
+                {b.nome}
+              </a>
+            </span>
+          ))}
+        </p>
+      )}
     </section>
   );
 }
@@ -407,7 +435,7 @@ function AssessmentsTab({ d, items }: { d: Disciplina; items: Avaliacao[] }) {
         )}
       </div>
       {items.length === 0 ? (
-        <EmptyState title="Nenhuma avaliação cadastrada" description="Provas, trabalhos e seminários aparecem no painel inicial e, na Fase 6, no cronograma." />
+        <EmptyState title="Nenhuma avaliação cadastrada" description="Provas, trabalhos e seminários aparecem no painel inicial e no cronograma." />
       ) : (
         <Card className="p-0">
           <ul className="divide-y divide-border">

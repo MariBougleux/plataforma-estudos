@@ -76,8 +76,20 @@ marcadas "TESTE LOCAL"); nenhum dos dois entra no build publicado.
 - **Busca:** feita na própria página sobre os dados carregados, sem acento e sem diferenciar maiúsculas; todas as
   palavras precisam aparecer. Inclui o texto extraído dos arquivos (carregado na primeira busca, três por vez) e
   leva à página do PDF onde o trecho aparece. Trechos são exibidos como texto, nunca como HTML.
-- **Repetição espaçada:** FSRS (algoritmo aberto e documentado, usado pelo Anki), biblioteca `ts-fsrs`.
-  Notas: 1 Errei, 2 Difícil, 3 Bom, 4 Fácil.
+- **Repetição espaçada:** FSRS-6 (algoritmo aberto e documentado, usado pelo Anki), biblioteca `ts-fsrs` 5.4.2,
+  no navegador (`src/lib/flashcards/fsrs.ts`). Notas: 1 Errei, 2 Difícil, 3 Bom, 4 Fácil. Retenção desejada
+  configurável (80 a 95%, padrão 90%), intervalo máximo de 100 anos, "fuzz" ligado; passos de aprendizado de
+  1 e 10 minutos e de reaprendizado de 10 minutos. Cada cartão guarda a agenda (vencimento, estabilidade,
+  dificuldade, repetições, esquecimentos) e as últimas 20 revisões. Fila do dia (`fila.ts`): revisões valem o dia
+  inteiro em que vencem; passos de minutos só quando chega a hora (ou até 20 minutos antes, se nada mais sobrou);
+  novos até o limite diário, um a cada três revisões.
+- **Cronograma** (`src/lib/agenda/`): compromissos próprios (com repetição semanal e dias pulados) somados, só na
+  exibição, às avaliações e aulas com data das disciplinas e à previsão do FSRS. Provas, trabalhos e seminários
+  continuam sendo avaliações da disciplina (um só lugar para data, nota e peso).
+- **Planejador** (`src/lib/agenda/planejador.ts`): regras fixas, sem IA e sem sorteio, explicadas no próprio
+  arquivo e na prévia (cada bloco diz o motivo). Tempo livre = disponibilidade do dia da semana − estudo já
+  marcado − estimativa dos flashcards; prazo mais próximo primeiro; o que não cabe vira aviso. Os blocos são
+  compromissos com origem "planejador": refazer troca só os futuros ainda não feitos.
 - **Textos grandes** (texto extraído de PDF, apostilas longas) vão como arquivos (`assets`) ou divididos por seção,
   porque cada documento do banco aceita até 256 KiB.
 
@@ -108,7 +120,7 @@ Mermaid (texto que vira diagrama).
 
 Cada página é uma âncora. Implementadas até agora: início, cursos, período, disciplina, biblioteca, material,
 busca, estudos com IA, apostilas, apostila, banco de questões, questão, simulados, simulado, caderno de erros,
-como usar e configurações.
+flashcards, baralho, revisão, cronograma, como usar e configurações.
 
 | Área | Âncora | Dentro da página |
 |---|---|---|
@@ -127,8 +139,10 @@ como usar e configurações.
 | Simulados | `#simulados` | configurar; em andamento; finalizados |
 | Simulado | `#simulado-<id>` | fazer (cronômetro, grade de questões, salvar e sair, finalizar); resultado com gabarito, refazer as erradas |
 | Caderno de erros | `#caderno-de-erros` | erros pendentes e dominados, filtros, motivo e anotação, explicação da IA, revisão direcionada, questões parecidas |
-| Flashcards | `#flashcards` | baralhos, revisão |
-| Cronograma | `#cronograma` | dia/semana/mês, planejador |
+| Flashcards | `#flashcards` | hoje (para revisar, novos, revisados), próximos 7 dias, baralhos por disciplina, novo cartão/baralho, gerar com a IA, importar das apostilas, configurar a revisão |
+| Baralho | `#baralho-<id>` | cartões com filtros (assunto, situação, busca), editar, suspender, recomeçar, excluir; revisar o baralho ou um assunto |
+| Revisão | `#revisao` | sessão de revisão (recorte vindo de onde foi aberta: tudo, baralho, disciplina ou assunto) |
+| Cronograma | `#cronograma` | cronômetro e meta do dia; dia/semana/mês com filtro por disciplina; novo compromisso; detalhes de cada item; planejador |
 | Desempenho | `#desempenho` | |
 | Tutor | `#tutor` | conversas |
 | Configurações | `#configuracoes` | perfil, aparência, estudo, IA, dados |
@@ -150,7 +164,11 @@ são documentos, ímpar são coleções).
 | `pratica/historico` | um documento por questão (mesmo id): últimas 60 tentativas (resultado, alternativa, modo, simulado, tempo; texto e correção só nas 10 mais recentes). Fica mesmo se a questão for excluída, para o desempenho | 5 ✅ |
 | `pratica/simulados` | configuração, questões e ordem das alternativas, respostas, posição atual, tempo, resultado | 5 ✅ |
 | `pratica/erros` | caderno de erros, um documento por questão: vezes errada, última resposta, motivo, anotação, explicação da IA, situação e acertos seguidos | 5 ✅ |
-| `baralhos`, `cartoes`, `revisoes`, `eventos`, `metas`, `sessoes` | flashcards e agenda | 6 |
+| `flash/baralhos` | baralhos (nome, disciplina, descrição, apostila de origem) | 6 ✅ |
+| `flash/cartoes` | cartões: frente, verso, imagens (ids de arquivos em `assets`), assunto, fonte, origem (manual, IA, apostila, questão), suspenso, agenda do FSRS e últimas 20 revisões. Ids dos importados: `fc` + código, para não duplicar | 6 ✅ |
+| `flash/dias` | resumo de cada dia de revisão (`dAAAAMMDD`): revisados, novos, notas e tempo; controla o limite de novos por dia | 6 ✅ |
+| `agenda/eventos` | compromissos: tipo, título, data, hora, duração, disciplina, repetição semanal (até, dias pulados), ocorrências concluídas, origem (manual ou planejador) e motivo | 6 ✅ |
+| `agenda/sessoes` | tempo de estudo: início, fim (vazio = cronômetro rodando), minutos, disciplina, compromisso, descrição, origem (cronômetro ou manual) | 6 ✅ |
 | `conversas`, `conversas/<id>/mensagens` | tutor | 7 |
 
 O esquema relacional feito antes (38 tabelas, em `docs/modelo-de-dados-sql/`) continua como referência dos campos
@@ -161,7 +179,8 @@ de cada entidade.
 Vite, React 19, TypeScript, Tailwind CSS 4, Lucide (ícones), fontes Fraunces (títulos), Inter (interface) e
 Literata (leitura), embutidas. pdf.js (`pdfjs-dist`, leitura e extração de PDF), fflate (abrir .docx/.pptx) e
 Mermaid (mapas mentais e fluxogramas), carregados só quando usados; `marked` (leitura do Markdown das apostilas).
-As seções são editadas em Markdown, com pré-visualização. Próximas fases: `ts-fsrs` e gráficos para o desempenho.
+As seções são editadas em Markdown, com pré-visualização. `ts-fsrs` 5.4.2 (FSRS-6) nos flashcards. Próxima fase:
+gráficos para o desempenho.
 
 ## 5. Serviços externos
 
@@ -195,8 +214,9 @@ Nenhum. Tudo roda no claude.ai: hospedagem, banco, arquivos e IA.
   daquela etapa, com aviso na seção. Nesses casos, gere apostilas menores (por unidade ou aula).
 - **PPTX e DOCX:** só o texto é guardado (imagens e formatação se perdem); para ter o arquivo completo, exportar
   para PDF antes de enviar.
-- **Exportação:** o JSON leva todos os cadastros, apostilas e a prática, mas não os arquivos enviados (cada um é
-  baixado pela página do material). Importar um backup fica para a Fase 8.
+- **Exportação:** o JSON leva todos os cadastros, apostilas, a prática, os flashcards e o cronograma, mas não os
+  arquivos enviados (cada um é baixado pela página do material) nem as imagens dos flashcards. Importar um backup
+  fica para a Fase 8.
 - **Geração em etapas** só avança com a página aberta; fechada, pausa e retoma depois. O texto parcial da etapa
   interrompida não é guardado: ela recomeça.
 - **Exportação em PDF:** o claude.ai bloqueia a impressão pela página; a apostila é baixada em HTML (com tabelas,
@@ -204,7 +224,13 @@ Nenhum. Tudo roda no claude.ai: hospedagem, banco, arquivos e IA.
 - **Grifos** dependem da CSS Custom Highlight API (Chrome/Edge 105+, Safari 17.2+, Firefox 140+); em navegadores
   sem ela, a apostila avisa e os grifos ficam só na lista de anotações.
 - **Questões das apostilas:** a conferência dentro da apostila não fica guardada; para ter histórico, simulados e
-  caderno de erros, use "Adicionar ao banco de questões". Os flashcards entram em baralhos com FSRS na Fase 6.
+  caderno de erros, use "Adicionar ao banco de questões" (e "Levar para os flashcards" na seção de flashcards).
+- **Flashcards:** uma imagem por face (até cerca de 350 KB depois de reduzida para 1600 px). A revisão de um cartão
+  em aprendizado volta em minutos: com a página fechada, ele espera a próxima sessão.
+- **Cronômetro de estudo:** continua contando com a página fechada (fica salvo), mas não sabe das pausas: o tempo é
+  conferido e pode ser corrigido ao parar.
+- **Planejador:** não conhece horários (só minutos por dia) e não usa IA; os blocos não têm hora marcada. Só
+  planeja de hoje até 28 dias.
 - **Simulados:** o cronômetro conta só com o simulado aberto (fechar a página pausa). Respostas escritas têm limite
   de tamanho para o simulado caber num documento do banco (4.000 caracteres com até 37 questões; menos em
   simulados maiores, até 1.250 com 120 questões).
@@ -219,6 +245,6 @@ Nenhum. Tudo roda no claude.ai: hospedagem, banco, arquivos e IA.
 | 2 + 3 | Estrutura acadêmica, biblioteca (arquivos), busca, exportação completa | ✅ |
 | 4 | IA: geração em etapas, apostilas, leitura de PDF escaneado | ✅ |
 | 5 | Questões, simulados, caderno de erros | ✅ |
-| 6 | Flashcards (FSRS), cronograma e planejador | próxima |
-| 7 | Desempenho e tutor | |
+| 6 | Flashcards (FSRS), cronograma e planejador | ✅ |
+| 7 | Desempenho e tutor | próxima |
 | 8 | Testes, segurança, responsividade, acessibilidade | |

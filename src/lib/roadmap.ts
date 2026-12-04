@@ -13,17 +13,6 @@ export type AreaInfo = {
 };
 
 export const AREAS: Record<string, AreaInfo> = {
-  flashcards: {
-    title: "Flashcards",
-    description: "Cartões de frente e verso com repetição espaçada (algoritmo FSRS).",
-    phase: 6,
-    features: [
-      "Baralhos por disciplina e assunto",
-      "Cartões manuais ou gerados por IA, com imagens",
-      "Revisão com as notas Errei, Difícil, Bom e Fácil",
-      "Próximas revisões calculadas pelo FSRS",
-    ],
-  },
   tutor: {
     title: "Tutor",
     description: "Conversa com um tutor acadêmico de IA.",
@@ -34,16 +23,6 @@ export const AREAS: Record<string, AreaInfo> = {
       "Escolha de fontes: só os materiais da disciplina, ou também conhecimento geral, sempre identificado como tal",
     ],
     howItWorks: "Usa o Claude da sua conta (sem chave de API). Não pesquisa na internet: fontes externas só as que você enviar.",
-  },
-  cronograma: {
-    title: "Cronograma",
-    description: "Calendário acadêmico e planejador de estudos.",
-    phase: 6,
-    features: [
-      "Visualização diária, semanal e mensal",
-      "Provas, trabalhos, seminários, aulas, revisões, simulados, metas e prazos",
-      "Planejador que considera datas, tempo disponível, conteúdo e dificuldades",
-    ],
   },
   desempenho: {
     title: "Desempenho",

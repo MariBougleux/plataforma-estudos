@@ -3,35 +3,12 @@
  * explicar erros. Toda chamada leva o prompt de estudo e as regras da plataforma.
  */
 import { ask, askJson, type ModelTier } from "@/platform/ai";
-import { PLATFORM_RULES, FORMAT_RULES } from "@/lib/ai/platform-rules";
-import { whenStudyPromptReady } from "@/lib/ai/study-prompt-store";
+import { montarPrompt as montar } from "@/lib/ai/montar";
 import { tierFor } from "@/lib/preferences/store";
 import { disciplinas } from "@/lib/academic/store";
-import { JSON_RULE, TITULO_MATERIAIS } from "@/lib/apostila/prompts";
 import { carregarFontes, listaMateriais, recortar } from "@/lib/apostila/sources";
 import { sanitizeQuestao, questoes } from "./store";
 import { DIFICULDADE_LABEL, LETRAS, RESULTADOS, TIPO_QUESTAO_LABEL, type Dificuldade, type Questao, type Resultado, type TipoQuestao } from "./types";
-
-type Partes = { json: boolean; fontes?: string; contexto: string[]; tarefa: string };
-
-async function montar(p: Partes): Promise<string> {
-  const prompt = await whenStudyPromptReady();
-  return [
-    "PROMPT DE ESTUDO (definido pela estudante)",
-    prompt.content.trim(),
-    "",
-    PLATFORM_RULES,
-    "",
-    p.json ? JSON_RULE : FORMAT_RULES,
-    "",
-    ...(p.fontes !== undefined ? [TITULO_MATERIAIS, p.fontes || "(nenhum texto disponível)", ""] : []),
-    "CONTEXTO",
-    ...p.contexto.filter(Boolean),
-    "",
-    "TAREFA",
-    p.tarefa.trim(),
-  ].join("\n");
-}
 
 const nomeDisciplina = (id: string) => disciplinas.get(id)?.nome ?? "";
 

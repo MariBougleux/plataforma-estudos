@@ -201,6 +201,19 @@ function responder(prompt: string): { text: string; json: boolean } {
     );
     return { text: JSON.stringify({ questoes: lista }), json: true };
   }
+  // Flashcards gerados direto num baralho.
+  const flash = /Elabore exatamente (\d+) flashcards para o baralho "([^"]+)"(?: sobre "([^"]+)")?/.exec(prompt);
+  if (flash) {
+    const n = Number(flash[1]);
+    const assunto = flash[3] ?? "Assunto gerado";
+    const cartoes = Array.from({ length: n }, (_, i) => ({
+      frente: `TESTE LOCAL — pergunta ${i + 1} sobre ${assunto}?`,
+      verso: `Resposta simulada ${i + 1}.`,
+      assunto,
+      fonte: "",
+    }));
+    return { text: JSON.stringify({ cartoes }), json: true };
+  }
   if (/Corrija a resposta da estudante/.test(prompt))
     return { text: JSON.stringify({ resultado: "parcial", correcao: "TESTE LOCAL: correção simulada. Faltou citar a prioridade." }), json: true };
   if (/Explique o erro da estudante/.test(prompt))

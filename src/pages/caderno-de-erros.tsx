@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CheckCircle2, ChevronDown, ExternalLink, Loader2, RotateCcw, Sparkles, Target, Trash2 } from "lucide-react";
+import { CheckCircle2, ChevronDown, ExternalLink, Layers, Loader2, RotateCcw, Sparkles, Target, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,9 @@ import { DisciplinaSelect } from "@/components/pratica/campos";
 import { Alternativas, Enunciado, Gabarito, QuestaoMeta } from "@/components/pratica/questao-view";
 import { HistoricoLista, TeoriaLinks } from "@/components/pratica/historico";
 import { GerarIaDialog } from "@/components/pratica/gerar-ia-dialog";
+import { CartaoFormDialog } from "@/components/flashcards/cartao-form";
+import { rascunhoDeQuestao } from "@/lib/flashcards/de-questao";
+import { baralhos } from "@/lib/flashcards/store";
 import { useIa } from "@/components/pratica/use-ia";
 import { erros, historicos, questoes } from "@/lib/pratica/store";
 import { explicarErro } from "@/lib/pratica/ia";
@@ -219,7 +222,13 @@ function DetalheErro({ e, q }: { e: ErroCaderno; q: Questao }) {
   const avail = useAiAvailability();
   const ia = useIa();
   const [anotacao, setAnotacao] = useState(e.anotacao);
+  const [flash, setFlash] = useState(false);
+  const decks = baralhos.useAll();
   const prefixo = `ce-${q.id}`;
+  const rascunho = () => {
+    const r = rascunhoDeQuestao(q);
+    return e.anotacao.trim() ? { ...r, verso: `${r.verso ?? ""}\n\n**Lembrete:** ${e.anotacao.trim()}`.trim() } : r;
+  };
 
   const explicar = async () => {
     const texto = await ia.run((o) => explicarErro(q, e.ultimaEscolhida, e.ultimoTexto, o));
@@ -297,6 +306,9 @@ function DetalheErro({ e, q }: { e: ErroCaderno; q: Questao }) {
           <a href={href("questao", q.id)} className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-accent hover:underline">
             <RotateCcw className="size-4" aria-hidden /> Responder de novo
           </a>
+          <button type="button" onClick={() => setFlash(true)} className="inline-flex items-center gap-1.5 text-left text-[13.5px] text-muted hover:text-text">
+            <Layers className="size-4" aria-hidden /> Criar flashcard deste erro
+          </button>
           {e.status === "pendente" ? (
             <button type="button" onClick={() => erros.update(e.id, { status: "dominada" })} className="inline-flex items-center gap-1.5 text-left text-[13.5px] text-muted hover:text-text">
               <CheckCircle2 className="size-4" aria-hidden /> Marcar como dominada
@@ -323,6 +335,7 @@ function DetalheErro({ e, q }: { e: ErroCaderno; q: Questao }) {
           Abrir a questão no banco <ExternalLink className="size-3.5" aria-hidden />
         </a>
       </div>
+      {flash && <CartaoFormDialog inicial={rascunho()} baralhoId={decks.find((b) => b.disciplinaId === q.disciplinaId)?.id} disciplinaId={q.disciplinaId} onClose={() => setFlash(false)} />}
     </div>
   );
 }

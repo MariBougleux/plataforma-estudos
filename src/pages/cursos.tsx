@@ -114,7 +114,7 @@ export function DependentsMessage({ kind, id }: { kind: "programa" | "periodo" |
   return (
     <>
       <p>{parts.length ? `Também serão excluídos: ${parts.join(", ")}.` : "Não há outros itens ligados."}</p>
-      <p className="mt-2 text-muted">Materiais, apostilas e questões não são apagados: só deixam de estar ligados. Esta ação não pode ser desfeita.</p>
+      <p className="mt-2 text-muted">Materiais, apostilas, questões, flashcards e compromissos do cronograma não são apagados: só deixam de estar ligados. Esta ação não pode ser desfeita.</p>
     </>
   );
 }

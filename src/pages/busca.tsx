@@ -20,7 +20,8 @@ import { abrirApostilaEm } from "@/lib/apostila/preselecao";
 import { dadosMd } from "@/lib/apostila/render-md";
 import type { Apostila } from "@/lib/apostila/types";
 import { TONE_CLASSES } from "@/components/ui/card";
-import { CircleHelp } from "lucide-react";
+import { CircleHelp, Layers } from "lucide-react";
+import { baralhos, cartoes } from "@/lib/flashcards/store";
 import { questoes } from "@/lib/pratica/store";
 import { resumoTexto } from "@/lib/pratica/navegar";
 import { TIPO_QUESTAO_LABEL } from "@/lib/pratica/types";
@@ -137,6 +138,8 @@ export default function BuscaPage() {
   const aps = apostilas.useAll();
   const { texts: apTexts, pending: pendingAp } = useApostilaTexts(ts.length > 0, aps);
   const qs = questoes.useAll();
+  const decks = baralhos.useAll();
+  const cards = cartoes.useAll();
   const pending = pendingMat + pendingAp;
 
   useEffect(() => {
@@ -283,6 +286,33 @@ export default function BuscaPage() {
         }),
     );
 
+    const deckDe = new Map(decks.map((b) => [b.id, b]));
+    add(
+      "Flashcards",
+      [
+        ...decks
+          .filter((b) => match(b.nome, b.descricao))
+          .map((b) => ({ key: b.id, title: b.nome, href: href("baralho", b.id), meta: ["Baralho", discName.get(b.disciplinaId)].filter(Boolean).join(" · ") })),
+        ...cards
+          .filter((c) => match(c.frente, c.verso, c.assunto))
+          .map((c) => {
+            const b = deckDe.get(c.baralhoId);
+            return {
+              key: c.id,
+              title: resumoTexto(c.frente, 110) || "(cartão com imagem)",
+              href: href("baralho", c.baralhoId),
+              meta: ["Cartão", b?.nome, c.assunto].filter(Boolean).join(" · "),
+              icon: (
+                <span className={`inline-flex size-7 items-center justify-center rounded-lg ${TONE_CLASSES.rosa}`} aria-hidden>
+                  <Layers className="size-4" />
+                </span>
+              ),
+              segs: snippet(`${c.frente} — ${c.verso}`, ts),
+            };
+          }),
+      ],
+    );
+
     add(
       "Semestres e períodos",
       pers.filter((p) => match(p.nome)).map((p) => ({ key: p.id, title: p.nome, href: href("periodo", p.id), meta: progs.find((g) => g.id === p.programaId)?.nome ?? "" })),
@@ -308,7 +338,7 @@ export default function BuscaPage() {
         })),
     );
     return out;
-  }, [ts, progs, pers, discs, profs, units, lessons, assessments, mats, texts, aps, apTexts, qs]);
+  }, [ts, progs, pers, discs, profs, units, lessons, assessments, mats, texts, aps, apTexts, qs, decks, cards]);
 
   const total = groups.reduce((n, g) => n + g.items.length, 0);
 

@@ -505,7 +505,7 @@ export function AssessmentDialog({ item, disciplinaId, onClose }: Close & { item
           </Field>
         </div>
         <div className="sm:col-span-6">
-          <Field label="Conteúdo cobrado" htmlFor="av-conteudo" hint="Opcional. Usado pelo planejador (Fase 6).">
+          <Field label="Conteúdo cobrado" htmlFor="av-conteudo" hint="Opcional. O planejador usa para marcar as revisões.">
             <TextArea id="av-conteudo" value={conteudo} maxLength={8000} rows={3} onChange={(e) => setConteudo(e.target.value)} />
           </Field>
         </div>

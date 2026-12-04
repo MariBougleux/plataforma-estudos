@@ -18,7 +18,6 @@ import { Greeting } from "@/components/dashboard/greeting";
 import { SetupChecklist } from "@/components/dashboard/setup-checklist";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardHeader, TONE_CLASSES, type Tone } from "@/components/ui/card";
-import { PhaseBadge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingBlock } from "@/components/ui/loading";
 import { SubjectCard } from "@/components/academic/subject-card";
@@ -27,11 +26,19 @@ import { AssessmentList } from "@/components/academic/assessment-list";
 import { KindIcon } from "@/components/library/kind-icon";
 import { aulas, avaliacoes, disciplinas, periodos } from "@/lib/academic/store";
 import { activeSubjects, lessonCountLabel, lessonProgress, overdue, upcoming } from "@/lib/academic/queries";
-import { ASSESSMENT_TYPE_LABELS, type Avaliacao } from "@/lib/academic/types";
+import type { Avaliacao } from "@/lib/academic/types";
 import { materiais } from "@/lib/library/store";
 import { apostilas } from "@/lib/apostila/store";
 import { progresso } from "@/lib/apostila/plan";
 import { erros, simulados } from "@/lib/pratica/store";
+import { contar, novosRestantesHoje } from "@/lib/flashcards/fila";
+import { cartoes, dias as diasFlash, useDiaDeHoje } from "@/lib/flashcards/store";
+import { itensDoPeriodo } from "@/lib/agenda/ocorrencias";
+import { eventos, sessoes } from "@/lib/agenda/store";
+import { ROTULO_ITEM } from "@/lib/agenda/types";
+import { duracaoTexto } from "@/lib/agenda/datas";
+import { minutosNoDia } from "@/components/agenda/cronometro";
+import { usePreferences } from "@/lib/preferences/store";
 import { formatarTempo } from "@/lib/pratica/simulado";
 import { STATUS_LABEL } from "@/components/apostila/apostila-card";
 import { ProgressBar } from "@/components/ui/progress";
@@ -57,6 +64,13 @@ export default function DashboardPage() {
   const sims = simulados.useAll();
   const errosLista = erros.useAll();
   const errosPendentes = errosLista.filter((e) => e.status === "pendente").length;
+  const prefs = usePreferences();
+  const diaFlash = useDiaDeHoje();
+  const todosCartoes = cartoes.useAll();
+  const flashContagem = contar(todosCartoes, novosRestantesHoje(prefs.flashNovosPorDia, diaFlash));
+  const evs = eventos.useAll();
+  const sess = sessoes.useAll();
+  const dFlash = diasFlash.useAll();
   const finalizados = sims.filter((x) => x.status === "finalizado" && x.resultado);
   const ultimosFinalizados = [...finalizados].sort((a, b) => b.finalizadoEm.localeCompare(a.finalizadoEm)).slice(0, 5);
   const mediaSimulados = ultimosFinalizados.length ? Math.round(ultimosFinalizados.reduce((n, x) => n + (x.resultado?.nota ?? 0), 0) / ultimosFinalizados.length) : null;
@@ -69,8 +83,13 @@ export default function DashboardPage() {
   const workKinds: Avaliacao["tipo"][] = ["trabalho", "seminario", "atividade", "outro"];
   const pendingWork = [...overdue(assessments, workKinds), ...upcoming(assessments, workKinds)];
   const today = todayLocal();
-  const todayLessons = lessons.filter((a) => a.data === today);
-  const todayAssessments = assessments.filter((a) => a.data === today && !a.concluida);
+  const itensHoje = itensDoPeriodo(
+    { eventos: evs, avaliacoes: assessments, aulas: lessons, cartoes: todosCartoes, diasFlash: dFlash, novosRestantes: novosRestantesHoje(prefs.flashNovosPorDia, diaFlash) },
+    today,
+    today,
+    today,
+  );
+  const estudadoHoje = minutosNoDia(sess, today);
 
   const recent = [
     ...mats.filter((m) => m.ultimoAcesso).map((m) => ({ kind: "material" as const, id: m.id, at: m.ultimoAcesso, m })),
@@ -132,7 +151,14 @@ export default function DashboardPage() {
               : lessonCountLabel(activeLessons.filter((a) => a.status === "concluida").length, activeLessons.length)}
           </p>
         </Card>
-        <StatTile icon={<Layers className="size-4" />} tone="rosa" label="Flashcards para hoje" phase={6} />
+        <ValueTile
+          icon={<Layers className="size-4" />}
+          tone="rosa"
+          label="Flashcards para hoje"
+          value={flashContagem.total ? String(flashContagem.paraHoje + flashContagem.novosHoje) : null}
+          sub={flashContagem.total ? (diaFlash?.revisados ? `${diaFlash.revisados} revisados hoje` : `${flashContagem.paraHoje} revisões · ${flashContagem.novosHoje} novos`) : "Crie um baralho para começar"}
+          to={href("flashcards")}
+        />
         <ValueTile
           icon={<RotateCcw className="size-4" />}
           tone="salvia"
@@ -209,21 +235,36 @@ export default function DashboardPage() {
             </Card>
           </div>
 
-          <Card>
-            <CardHeader icon={<CalendarDays className="size-4" />} tone="azul" title="Hoje" action={<PhaseBadge phase={6} />} />
-            {todayLessons.length || todayAssessments.length ? (
+          <Card data-hoje-cronograma>
+            <CardHeader
+              icon={<CalendarDays className="size-4" />}
+              tone="azul"
+              title="Hoje"
+              action={
+                <a href={href("cronograma")} className="text-[13px] text-accent hover:underline">
+                  Abrir o cronograma
+                </a>
+              }
+            />
+            {itensHoje.length ? (
               <ul className="flex flex-col gap-1">
-                {todayAssessments.map((a) => (
-                  <TodayItem key={a.id} href={href("disciplina", a.disciplinaId)} label={`${ASSESSMENT_TYPE_LABELS[a.tipo]}: ${a.titulo}`} sub={[a.hora, discs.find((d) => d.id === a.disciplinaId)?.nome].filter(Boolean).join(" · ")} />
-                ))}
-                {todayLessons.map((a) => (
-                  <TodayItem key={a.id} href={href("disciplina", a.disciplinaId)} label={`Aula: ${a.titulo}`} sub={discs.find((d) => d.id === a.disciplinaId)?.nome ?? ""} />
+                {itensHoje.slice(0, 8).map((it) => (
+                  <TodayItem
+                    key={it.key}
+                    href={it.fonte.tipo === "flashcards" ? href("flashcards") : href("cronograma")}
+                    label={`${ROTULO_ITEM[it.tipo]}: ${it.titulo}`}
+                    sub={[it.hora || (it.duracao ? duracaoTexto(it.duracao) : ""), discs.find((d) => d.id === it.disciplinaId)?.nome].filter(Boolean).join(" · ")}
+                    feito={it.concluido}
+                  />
                 ))}
               </ul>
             ) : (
-              <EmptyState title="Nenhuma aula ou avaliação com a data de hoje" />
+              <EmptyState title="Nada marcado para hoje" description="Aulas, avaliações, compromissos e revisões de flashcards com a data de hoje aparecem aqui." />
             )}
-            <p className="mt-3 text-[12.5px] text-muted">O planejador que distribui os estudos até as provas chega na Fase 6.</p>
+            {itensHoje.length > 8 && <p className="mt-2 text-[12.5px] text-muted">e mais {itensHoje.length - 8} no cronograma.</p>}
+            <p className="mt-3 text-[12.5px] text-muted">
+              Estudado hoje: {duracaoTexto(estudadoHoje) || "0 min"} de {duracaoTexto(prefs.dailyGoalMinutes)} da meta.
+            </p>
           </Card>
 
           <div className="grid gap-6 md:grid-cols-2">
@@ -382,11 +423,11 @@ export default function DashboardPage() {
   );
 }
 
-function TodayItem({ href: to, label, sub }: { href: string; label: string; sub: string }) {
+function TodayItem({ href: to, label, sub, feito }: { href: string; label: string; sub: string; feito?: boolean }) {
   return (
     <li>
       <a href={to} className="block rounded-xl px-2 py-1.5 hover:bg-surface-2">
-        <span className="block truncate text-[14px] font-medium text-text">{label}</span>
+        <span className={cn("block truncate text-[14px] font-medium text-text", feito && "text-muted line-through")}>{label}</span>
         {sub && <span className="block truncate text-[12.5px] text-muted">{sub}</span>}
       </a>
     </li>
@@ -402,23 +443,6 @@ function relativeTime(iso: string) {
   if (h < 24) return rtf.format(-h, "hour");
   const d = Math.round(h / 24);
   return d < 30 ? rtf.format(-d, "day") : formatDateTime(iso);
-}
-
-function StatTile({ icon, label, tone, phase }: { icon: React.ReactNode; label: string; tone: Tone; phase: number }) {
-  return (
-    <Card className="p-4">
-      <div className="flex items-center justify-between gap-2">
-        <span className={cn("inline-flex size-8 items-center justify-center rounded-xl", TONE_CLASSES[tone])} aria-hidden>
-          {icon}
-        </span>
-        <PhaseBadge phase={phase} />
-      </div>
-      <p className="mt-4 font-display text-[26px] leading-none text-muted/70" aria-label="sem dados">
-        —
-      </p>
-      <p className="mt-2 text-[13px] text-muted">{label}</p>
-    </Card>
-  );
 }
 
 function ValueTile({ icon, label, tone, value, sub, to }: { icon: React.ReactNode; label: string; tone: Tone; value: string | null; sub: string; to: string }) {

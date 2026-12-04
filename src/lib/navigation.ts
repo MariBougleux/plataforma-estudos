@@ -90,6 +90,7 @@ export const ROUTES = [
   "estudos-ia",
   "apostilas",
   "flashcards",
+  "revisao",
   "tutor",
   "questoes",
   "simulados",
@@ -104,4 +105,5 @@ export const DEFAULT_ROUTE: RouteId = "inicio";
 export const ROUTE_TITLES: Record<RouteId, string> = {
   ...(Object.fromEntries(ALL_NAV_ITEMS.map((i) => [i.href, i.label])) as Record<RouteId, string>),
   busca: "Busca",
+  revisao: "Revisão de flashcards",
 };

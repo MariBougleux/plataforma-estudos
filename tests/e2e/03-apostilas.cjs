@@ -115,6 +115,12 @@ module.exports = async ({ browser, url: URL0, saida: OUT, check, log }) => {
   await secObj.getByRole('button', { name: /Adicionar ao banco de questões \(10\)/ }).click();
   await p.waitForTimeout(300);
   check(await secObj.getByText('No banco de questões').count() === 1, 'questões da seção entram no banco (sem duplicar)');
+  // Flashcards da apostila para um baralho com revisão espaçada
+  const secFlash = p.locator('section[data-secao="flashcards"]');
+  const nFlash = Number(/\((\d+)\)/.exec((await secFlash.getByRole('button', { name: /Levar para os flashcards/ }).textContent()) ?? '')?.[1]);
+  await secFlash.getByRole('button', { name: /Levar para os flashcards/ }).click();
+  await p.waitForTimeout(300);
+  check(nFlash > 0 && (await secFlash.getByText('Nos flashcards, com revisão espaçada').count()) === 1, `flashcards da seção vão para um baralho (${nFlash})`);
 
   // Grifo por seleção
   log('grifos');

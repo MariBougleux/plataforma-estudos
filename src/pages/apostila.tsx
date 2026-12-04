@@ -32,6 +32,8 @@ import { materiais } from "@/lib/library/store";
 import { apostilas, deleteApostila, useSecoes, useSub } from "@/lib/apostila/store";
 import { questoes } from "@/lib/pratica/store";
 import { faltamImportar, importarSecao, totalDaSecao } from "@/lib/pratica/importar";
+import { faltamCartoes, importarCartoes, totalCartoesDaSecao } from "@/lib/flashcards/importar";
+import { cartoes } from "@/lib/flashcards/store";
 import { GABARITO_ID, ordemLeitura, progresso } from "@/lib/apostila/plan";
 import { iniciar, incorporar, regerar, useGeracao } from "@/lib/apostila/runner";
 import { takeSecaoPendente } from "@/lib/apostila/preselecao";
@@ -86,6 +88,7 @@ function Leitor({ a }: { a: Apostila }) {
   const versoesCol = useSub<VersaoSecao>(a.id, "versoes");
   const anotacoes = anotCol.useAll();
   questoes.useAll(); // contagem "ainda fora do banco" das seções de questões
+  cartoes.useAll(); // e "ainda fora dos baralhos" das de flashcards
   const g = useGeracao();
   const avail = useAiAvailability();
   const d = disciplinas.useItem(a.disciplinaId || undefined);
@@ -453,10 +456,11 @@ function Leitor({ a }: { a: Apostila }) {
                       onEditar: s && !s.dados ? () => setDlg({ tipo: "editar", secao: s }) : undefined,
                       onHistorico: s ? () => setDlg({ tipo: "versoes", secao: s }) : undefined,
                       onRegerar: s && i.etapa && i.etapa.tipo !== "analise" ? () => setDlg({ tipo: "regerar", secaoId: i.id, titulo: s.titulo }) : undefined,
-                      banco:
-                        s?.dados && s.dados.tipo !== "flashcards"
-                          ? { faltam: faltamImportar(a, s), total: totalDaSecao(a, s), importar: () => importarSecao(a, s) }
-                          : undefined,
+                      banco: !s?.dados
+                        ? undefined
+                        : s.dados.tipo === "flashcards"
+                          ? { destino: "flashcards", faltam: faltamCartoes(a, s), total: totalCartoesDaSecao(a, s), importar: () => importarCartoes(a, s) }
+                          : { destino: "questoes", faltam: faltamImportar(a, s), total: totalDaSecao(a, s), importar: () => importarSecao(a, s) },
                     }}
                   />
                 );

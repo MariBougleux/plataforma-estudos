@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookOpenText, History, NotebookPen, Pencil, Star, Trash2 } from "lucide-react";
+import { BookOpenText, History, Layers, NotebookPen, Pencil, Star, Trash2 } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -8,6 +8,9 @@ import { LoadingBlock, NotFound } from "@/components/ui/loading";
 import { QuestaoMeta } from "@/components/pratica/questao-view";
 import { Responder } from "@/components/pratica/responder";
 import { QuestaoFormDialog } from "@/components/pratica/questao-form";
+import { CartaoFormDialog } from "@/components/flashcards/cartao-form";
+import { rascunhoDeQuestao } from "@/lib/flashcards/de-questao";
+import { baralhos, cartoes } from "@/lib/flashcards/store";
 import { HistoricoLista, TeoriaLinks } from "@/components/pratica/historico";
 import { formatDateTime } from "@/lib/dates";
 import { erros, excluirQuestao, historicos, questoes } from "@/lib/pratica/store";
@@ -26,6 +29,9 @@ function Detalhe({ q }: { q: Questao }) {
   const h = historicos.useItem(q.id);
   const erro = erros.useItem(q.id);
   const [editar, setEditar] = useState(false);
+  const [flash, setFlash] = useState(false);
+  const decks = baralhos.useAll();
+  const cartoesDela = cartoes.useAll().filter((c) => c.questaoId === q.id);
 
   return (
     <>
@@ -44,6 +50,9 @@ function Detalhe({ q }: { q: Questao }) {
           </Button>
           <Button variant="outline" size="sm" onClick={() => setEditar(true)}>
             <Pencil className="size-4" aria-hidden /> Editar
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setFlash(true)}>
+            <Layers className="size-4" aria-hidden /> {cartoesDela.length ? "Criar outro flashcard" : "Criar flashcard"}
           </Button>
           <ConfirmButton
             question="Excluir esta questão?"
@@ -71,6 +80,20 @@ function Detalhe({ q }: { q: Questao }) {
             <CardHeader icon={<BookOpenText className="size-4" aria-hidden />} title="Teoria relacionada" tone="salvia" />
             <TeoriaLinks q={q} />
           </Card>
+          {cartoesDela.length > 0 && (
+            <Card>
+              <CardHeader icon={<Layers className="size-4" aria-hidden />} title="Flashcards desta questão" tone="bege" />
+              <ul className="flex flex-col gap-1 text-[13.5px]">
+                {cartoesDela.map((c) => (
+                  <li key={c.id}>
+                    <a href={href("baralho", c.baralhoId)} className="text-accent hover:underline">
+                      {decks.find((b) => b.id === c.baralhoId)?.nome ?? "Baralho"}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           {erro && (
             <Card>
               <CardHeader icon={<NotebookPen className="size-4" aria-hidden />} title="No caderno de erros" tone="rosa" />
@@ -86,6 +109,14 @@ function Detalhe({ q }: { q: Questao }) {
       </div>
 
       {editar && <QuestaoFormDialog questao={q} onClose={() => setEditar(false)} />}
+      {flash && (
+        <CartaoFormDialog
+          inicial={rascunhoDeQuestao(q)}
+          baralhoId={decks.find((b) => b.disciplinaId === q.disciplinaId)?.id}
+          disciplinaId={q.disciplinaId}
+          onClose={() => setFlash(false)}
+        />
+      )}
     </>
   );
 }

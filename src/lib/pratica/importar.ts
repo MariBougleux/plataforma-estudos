@@ -3,22 +3,10 @@
  * O id vem do conteúdo (apostila + enunciado): importar de novo não duplica,
  * e uma questão gerada de novo (texto diferente) entra como questão nova.
  */
-import { nowIso } from "@/lib/data/ids";
+import { codigoDe, nowIso } from "@/lib/data/ids";
 import type { Apostila, DadosSecao, Secao } from "@/lib/apostila/types";
 import { questoes } from "./store";
 import type { Questao } from "./types";
-
-/** Código curto e estável a partir de um texto (dois hashes FNV-1a de 32 bits). */
-export function codigoDe(texto: string): string {
-  let a = 0x811c9dc5;
-  let b = 0x01000193 ^ 0x5bd1e995;
-  for (let i = 0; i < texto.length; i++) {
-    const c = texto.charCodeAt(i);
-    a = Math.imul(a ^ c, 0x01000193) >>> 0;
-    b = Math.imul(b ^ c, 0x5bd1e995) >>> 0;
-  }
-  return a.toString(36).padStart(7, "0") + b.toString(36).padStart(7, "0");
-}
 
 const ABCD = ["A", "B", "C", "D"] as const;
 const normal = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();

@@ -56,6 +56,11 @@ export function sanitizePreferences(raw: unknown): Preferences {
       }),
     ) as Record<AiTask, ModelTierPref>,
     iaUsadaEm: str(r.iaUsadaEm, 40),
+    flashRetencao: clampNumber(r.flashRetencao, 70, 97, DEFAULT_PREFERENCES.flashRetencao),
+    flashNovosPorDia: clampNumber(r.flashNovosPorDia, 0, 500, DEFAULT_PREFERENCES.flashNovosPorDia),
+    disponibilidade: DEFAULT_PREFERENCES.disponibilidade.map((d, i) =>
+      clampNumber(Array.isArray(r.disponibilidade) ? r.disponibilidade[i] : undefined, 0, 960, d),
+    ),
   };
 }
 

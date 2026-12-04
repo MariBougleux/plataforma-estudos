@@ -20,17 +20,17 @@ Legenda: ✅ operacional · 🔌 depende de configuração externa · 🛠️ a 
 | Identidade visual, tema claro/escuro/automático, layout responsivo | ✅ | 1 | Automático acompanha o tema do claude.ai |
 | Menu lateral e navegação (computador, tablet, celular) | ✅ | 1 | |
 | Guia "Como usar" dentro da plataforma, com o roteiro para começar o semestre | ✅ | 4 | Menu → Como usar |
-| Painel com dados reais: progresso, disciplinas, próximas provas, trabalhos pendentes, aulas de hoje, apostilas, simulados (acertos e em andamento), erros para revisar, acessados recentemente, "continuar estudando" | ✅ | 2, 4, 5 | O bloco de flashcards fica vazio até a Fase 6; nenhum número é fictício |
+| Painel com dados reais: progresso, disciplinas, próximas provas, trabalhos pendentes, o dia do cronograma (aulas, avaliações, compromissos, revisões) e o tempo estudado, flashcards para hoje, apostilas, simulados (acertos e em andamento), erros para revisar, acessados recentemente, "continuar estudando" | ✅ | 2, 4, 5, 6 | Nenhum número é fictício |
 | Personalização: nome da plataforma, cor de destaque, perfil, preferências de estudo | ✅ | 1 | Salvo na conta do claude.ai, em espaço privado |
 | Prompt de estudo salvo, editável, com histórico de versões | ✅ | 1 | Idem |
 | Indicador de salvamento e aviso quando nada está sendo salvo | ✅ | 1 | |
-| Exportação de dados (JSON) | ✅ | 2, 4, 5 | Todos os cadastros, materiais (com anotações e links), preferências, prompt, apostilas (seções, grifos, notas e versões anteriores), banco de questões, histórico de respostas, simulados e caderno de erros (formato `plataforma-estudos/v4`). Os arquivos enviados não entram: cada um é baixado pela Biblioteca |
+| Exportação de dados (JSON) | ✅ | 2, 4, 5, 6 | Todos os cadastros, materiais (com anotações e links), preferências, prompt, apostilas (seções, grifos, notas e versões anteriores), banco de questões, histórico de respostas, simulados, caderno de erros, flashcards (com a agenda do FSRS), cronograma e tempo de estudo (formato `plataforma-estudos/v5`). Os arquivos enviados e as imagens dos flashcards não entram |
 | Cursos (graduação, residência, especialização, concurso…), semestres, disciplinas (cor, ícone, arquivamento), professores, unidades, aulas (status de estudo), avaliações (notas, média ponderada) | ✅ | 2 | Banco do artifact, sem limite de quantidade além do limite do banco (25 mil registros) |
 | Biblioteca: envio de PDF, imagens, vídeos, textos, Word e PowerPoint; links e anotações; etiquetas, favoritos, filtros | ✅ | 2 | Arquivos de até 20 MB. De Word e PowerPoint só o texto é guardado (o claude.ai não aceita esses formatos) |
 | Leitor de PDF, imagens e vídeos dentro da plataforma; texto de Word/PowerPoint por página/slide | ✅ | 2 | |
 | Extração do texto dos arquivos para a busca | ✅ | 2 | PDFs escaneados (só imagem) ficam marcados "sem texto" até serem lidos pela IA |
 | Leitura de PDF escaneado e de imagens (fotos de caderno, prints) pela IA | ✅ | 4 | Página por página, em lotes; salva a cada lote e continua de onde parou. Pode haver erros de leitura: o texto fica marcado "lido pela IA" |
-| Busca em toda a plataforma, sem diferença de acentos, com trechos e página do PDF | ✅ | 2, 4, 5 | Busca também no texto dos arquivos, nas seções das apostilas e nas questões |
+| Busca em toda a plataforma, sem diferença de acentos, com trechos e página do PDF | ✅ | 2, 4, 5, 6 | Busca também no texto dos arquivos, nas seções das apostilas, nas questões e nos flashcards |
 | Importar um backup exportado | 🛠️ | 8 | |
 | Geração de estudos por IA em etapas com o prompt de estudo (itens 1 a 14 e materiais extras), escolha dos materiais e do que gerar, progresso, pausa, "parar agora" e retomada | ✅ | 4 | Usa o Claude da própria conta (autorização do claude.ai na primeira vez), sem chave de API. Só avança com a aba aberta; o texto parcial de uma etapa interrompida não é guardado |
 | Separação entre conteúdo dos materiais (com arquivo e página) e conteúdo complementar | ✅ | 4 | A IA não acessa a internet: o complementar e a "Atualização científica" saem marcados como não verificados |
@@ -43,7 +43,11 @@ Legenda: ✅ operacional · 🔌 depende de configuração externa · 🛠️ a 
 | Correção de respostas escritas pela IA e autoavaliação (acertei, em parte, errei) | ✅ | 5 | A IA sugere; quem marca o resultado é a estudante |
 | Simulados: uma ou várias disciplinas, assuntos, tipos, dificuldade, quantidade (até 120), questões inéditas/erradas/favoritas, cronômetro, embaralhar questões e alternativas, modo estudo e modo prova, salvar e continuar, resultado com gabarito comentado, refazer as erradas | ✅ | 5 | O cronômetro conta só com o simulado aberto; ao zerar, o simulado é finalizado sozinho. Em branco conta como erro; "em parte" vale metade |
 | Caderno de erros automático: alternativa marcada e correta, explicação (pela IA, sob pedido), teoria relacionada nas apostilas, tentativas e histórico, motivo e anotação, revisão direcionada (simulado com os pendentes), questões parecidas pela IA | ✅ | 5 | Sai das pendentes depois de 2 acertos seguidos (ou quando marcada como dominada) |
-| Flashcards com FSRS e cronograma/planejador | 🛠️ | 6 | Os flashcards gerados nas apostilas já aparecem nelas, mas só entram em baralhos com revisão espaçada na Fase 6 |
+| Flashcards: baralhos por disciplina, cartões com Markdown e imagem na frente e no verso, criação manual, pela IA (a partir dos materiais), das apostilas (sem duplicar) e de questões ou erros; filtros, suspender, recomeçar | ✅ | 6 | Cartões gerados pela IA sem material de base saem marcados "sem referência verificada" |
+| Revisão espaçada com FSRS (Errei, Difícil, Bom, Fácil), com o intervalo de cada nota, atalhos de teclado, desfazer, limite de novos por dia, retenção desejada configurável, previsão dos próximos 7 dias | ✅ | 6 | Algoritmo FSRS-6 (biblioteca `ts-fsrs`), rodando no navegador |
+| Cronograma: dia, semana e mês; aulas, provas, trabalhos, seminários, atividades, estudo, revisões, simulados, metas e prazos; compromissos que se repetem toda semana (com dias pulados); concluir; filtro por disciplina; revisões de flashcards previstas | ✅ | 6 | Provas, trabalhos e seminários criados no cronograma são avaliações da disciplina |
+| Tempo de estudo: cronômetro (continua contando com a página fechada), registro manual, meta do dia | ✅ | 6 | Pausas não são descontadas sozinhas: o tempo é conferido ao parar |
+| Planejador de estudos: tempo disponível por dia da semana, revisões 7, 3 e 1 dia antes das provas, simulado 2 dias antes, aulas a estudar, seções de apostila, caderno de erros e assuntos fracos; prévia com o motivo de cada bloco e avisos do que não coube; refazer sem duplicar | ✅ | 6 | Regras fixas (sem IA): o mesmo cenário sempre dá o mesmo plano |
 | Desempenho e tutor | 🛠️ | 7 | |
 | Testes finais, revisão de segurança e de acessibilidade | 🛠️ | 8 | |
 
@@ -87,7 +91,8 @@ npm run teste:e2e    # build de teste + testes de ponta a ponta com Playwright (
 ```
 
 Os testes de ponta a ponta (`tests/e2e/`) abrem `dist-teste/` num Chromium e percorrem cada fase: configurações,
-cursos e biblioteca, geração e leitura de apostilas, banco de questões, simulados e caderno de erros. As amostras (`tests/e2e/amostras/`) são fictícias. Capturas de
+cursos e biblioteca, geração e leitura de apostilas, banco de questões, simulados e caderno de erros, flashcards,
+cronograma e planejador. As amostras (`tests/e2e/amostras/`) são fictícias. Capturas de
 tela e arquivos baixados ficam em `tests/e2e/saida/` (fora do git). Rode um só com `node tests/e2e/rodar.cjs apostilas`.
 O Playwright precisa estar instalado (já vem nas sessões do Claude Code na nuvem; em outro computador:
 `npm i -D playwright && npx playwright install chromium`).
@@ -111,6 +116,8 @@ src/
     library/            envio de materiais, lista, leitor de PDF
     apostila/           leitor de Markdown, diagramas, seções, questões, painel de geração, diálogos
     pratica/            questão (enunciado, alternativas, gabarito), responder, formulário, gerar com IA, importar
+    flashcards/         face do cartão, formulários de baralho e cartão, gerar com IA, importar das apostilas
+    agenda/             visualizações do calendário, compromisso, detalhes do item, cronômetro, planejador
     dashboard/          blocos do painel inicial
     settings/           tela de configurações e editor do prompt
   pages/                páginas implementadas
@@ -118,13 +125,15 @@ src/
     data/               coleções e documentos sincronizados com o banco (salvamento automático), ids, validação
     academic/           tipos, coleções e consultas da estrutura acadêmica
     library/            materiais: envio, extração de texto (PDF, Word, PowerPoint), leitor
-    cascade.ts          exclusões em cascata (ex.: disciplina leva aulas e avaliações)
+    cascade.ts          exclusões em cascata (ex.: disciplina leva aulas e avaliações; o resto só se desliga)
     search.ts, text.ts  busca sem acentos e trechos marcados
     export.ts           exportação completa em JSON
-    ai/                 chamada ao Claude, prompt de estudo (versões) e regras fixas da plataforma
+    ai/                 chamada ao Claude, prompt de estudo (versões), regras fixas e montagem do prompt (montar.ts)
     apostila/           tipos, coleções, plano de etapas, prompts, execução, grifos, exportação
     library/ocr.ts      leitura de PDF escaneado e imagens pela IA
     pratica/            banco de questões, histórico, simulados, caderno de erros, importação das apostilas, IA
+    flashcards/         baralhos, cartões, FSRS (ts-fsrs), fila do dia, imagens, importação, IA
+    agenda/             compromissos, sessões de estudo, datas, ocorrências no calendário, planejador
     preferences/        preferências do usuário
     navigation.ts       páginas e itens do menu
     guia.ts             conteúdo da página "Como usar" (atualizar a cada fase)

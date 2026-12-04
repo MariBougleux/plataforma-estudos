@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { resetPreferences, updatePreferences, usePreferences } from "@/lib/preferences/store";
-import { ACCENTS, ACCENT_LABELS, type StudyPeriod, type ThemePref } from "@/lib/preferences/types";
+import { ACCENTS, ACCENT_LABELS, DIAS_SEMANA, type StudyPeriod, type ThemePref } from "@/lib/preferences/types";
 import { useStudyPrompt } from "@/lib/ai/study-prompt-store";
 import { saveFile } from "@/platform/files";
 import { buildExport } from "@/lib/export";
@@ -193,7 +193,7 @@ function AppearanceSection() {
 function StudySection() {
   const prefs = usePreferences();
   return (
-    <Section id="estudo" title="Preferências de estudo" description="Usadas pelo planejador de estudos (Fase 6).">
+    <Section id="estudo" title="Preferências de estudo" description="Usadas pelo cronograma (meta do dia) e pelo planejador de estudos.">
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Meta diária (minutos)" htmlFor="dailyGoal">
           <TextInput
@@ -226,6 +226,28 @@ function StudySection() {
           </Select>
         </Field>
       </div>
+      <fieldset className="mt-5">
+        <legend className="mb-2 text-[13px] font-medium text-text">Tempo disponível para estudar (minutos por dia)</legend>
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+          {DIAS_SEMANA.map((nome, i) => (
+            <label key={nome} className="flex flex-col gap-1 text-[12px] text-muted">
+              {nome.slice(0, 3)}
+              <TextInput
+                type="number"
+                min={0}
+                max={960}
+                step={15}
+                inputMode="numeric"
+                className="px-2"
+                aria-label={`Minutos disponíveis: ${nome}`}
+                value={prefs.disponibilidade[i]}
+                onChange={(e) => updatePreferences({ disponibilidade: prefs.disponibilidade.map((x, j) => (j === i ? Math.max(0, Math.min(960, Math.round(Number(e.target.value) || 0))) : x)) })}
+              />
+            </label>
+          ))}
+        </div>
+        <p className="mt-1.5 text-[12px] text-muted">O planejador distribui os blocos de estudo dentro desse tempo.</p>
+      </fieldset>
     </Section>
   );
 }

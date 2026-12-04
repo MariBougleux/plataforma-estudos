@@ -76,7 +76,10 @@ export function QuestaoFormDialog({ questao, disciplinaId = "", onClose, onSaved
     if (questao) {
       questoes.update(questao.id, limpo);
       onSaved?.(questao.id);
-    } else onSaved?.(questoes.add(limpo));
+    } else {
+      const novaId = questoes.add(limpo);
+      onSaved?.(novaId);
+    }
     onClose();
   };
 

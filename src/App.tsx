@@ -24,6 +24,11 @@ import QuestaoPage from "@/pages/questao";
 import SimuladosPage from "@/pages/simulados";
 import SimuladoPage from "@/pages/simulado";
 import CadernoDeErrosPage from "@/pages/caderno-de-erros";
+import FlashcardsPage from "@/pages/flashcards";
+import BaralhoPage from "@/pages/baralho";
+import RevisaoPage from "@/pages/revisao";
+import CronogramaPage from "@/pages/cronograma";
+import { baralhos } from "@/lib/flashcards/store";
 import { apostilas } from "@/lib/apostila/store";
 import { questoes, simulados } from "@/lib/pratica/store";
 import { resumoTexto } from "@/lib/pratica/navegar";
@@ -36,6 +41,7 @@ function usePageTitle(route: Route): string | null {
   const ap = apostilas.useItem(route.page === "apostila" ? route.id : undefined);
   const q = questoes.useItem(route.page === "questao" ? route.id : undefined);
   const sim = simulados.useItem(route.page === "simulado" ? route.id : undefined);
+  const bar = baralhos.useItem(route.page === "baralho" ? route.id : undefined);
   if (route.id === undefined) return route.page === "inicio" ? null : ROUTE_TITLES[route.page];
   switch (route.page) {
     case "periodo":
@@ -50,6 +56,8 @@ function usePageTitle(route: Route): string | null {
       return q ? `Questão: ${resumoTexto(q.enunciado, 50)}` : "Questão";
     case "simulado":
       return sim?.titulo ?? "Simulado";
+    case "baralho":
+      return bar?.nome ?? "Baralho";
   }
 }
 
@@ -119,6 +127,18 @@ export default function App() {
       break;
     case "caderno-de-erros":
       page = <CadernoDeErrosPage />;
+      break;
+    case "flashcards":
+      page = <FlashcardsPage />;
+      break;
+    case "baralho":
+      page = <BaralhoPage key={route.id} id={route.id} />;
+      break;
+    case "revisao":
+      page = <RevisaoPage />;
+      break;
+    case "cronograma":
+      page = <CronogramaPage />;
       break;
     default:
       page = <PhasePlaceholder area={AREAS[route.page]} />;

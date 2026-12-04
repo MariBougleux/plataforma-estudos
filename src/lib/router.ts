@@ -1,12 +1,12 @@
 /**
  * Navegação por âncora: é o único formato de endereço que o claude.ai
  * repassa para a página. Páginas fixas (#inicio, #biblioteca…) e páginas
- * de um item (#disciplina-<id>, #material-<id>, #questao-<id>, #simulado-<id>…).
+ * de um item (#disciplina-<id>, #material-<id>, #questao-<id>, #baralho-<id>…).
  */
 import { useSyncExternalStore } from "react";
 import { DEFAULT_ROUTE, ROUTES, type RouteId } from "./navigation";
 
-export const DETAIL_KINDS = ["periodo", "disciplina", "material", "apostila", "questao", "simulado"] as const;
+export const DETAIL_KINDS = ["periodo", "disciplina", "material", "apostila", "questao", "simulado", "baralho"] as const;
 export type DetailKind = (typeof DETAIL_KINDS)[number];
 
 export type Route = { page: RouteId; id?: undefined } | { page: DetailKind; id: string };
@@ -19,7 +19,11 @@ const SECTION: Record<DetailKind, RouteId> = {
   apostila: "apostilas",
   questao: "questoes",
   simulado: "simulados",
+  baralho: "flashcards",
 };
+
+/** Páginas fora do menu, destacadas na seção a que pertencem. */
+const PAGE_SECTION: Partial<Record<RouteId, RouteId>> = { revisao: "flashcards" };
 
 const DETAIL_RE = new RegExp(`^(${DETAIL_KINDS.join("|")})-([a-z0-9]{6,40})$`);
 
@@ -53,7 +57,7 @@ export function useRoute(): Route {
 }
 
 export function sectionOf(route: Route): RouteId {
-  return route.id ? SECTION[route.page as DetailKind] : (route.page as RouteId);
+  return route.id ? SECTION[route.page as DetailKind] : (PAGE_SECTION[route.page as RouteId] ?? (route.page as RouteId));
 }
 
 export function href(page: RouteId): string;

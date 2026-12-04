@@ -78,7 +78,7 @@ function Flashcards({ d }: { d: Extract<DadosSecao, { tipo: "flashcards" }> }) {
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center gap-2 text-[12.5px] text-muted" data-sem-grifo>
-        <span>Toque num cartão para ver a resposta. A revisão espaçada (FSRS) chega na Fase 6.</span>
+        <span>Toque num cartão para ver a resposta. Para revisar com repetição espaçada, use "Levar para os flashcards" no fim da seção.</span>
         {viradas.size > 0 && (
           <Button size="sm" variant="ghost" onClick={() => setViradas(new Set())}>
             <RotateCcw className="size-3.5" aria-hidden /> Desvirar todos

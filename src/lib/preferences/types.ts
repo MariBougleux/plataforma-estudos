@@ -47,7 +47,15 @@ export type Preferences = {
   aiTiers: Record<AiTask, ModelTierPref>;
   /** Quando a IA respondeu pela primeira vez (autorização dada). */
   iaUsadaEm: string;
+  /** Flashcards: retenção desejada no FSRS, em % (70 a 97). */
+  flashRetencao: number;
+  /** Flashcards: cartões novos apresentados por dia. */
+  flashNovosPorDia: number;
+  /** Minutos disponíveis para estudar em cada dia da semana (domingo a sábado), usados pelo planejador. */
+  disponibilidade: number[];
 };
+
+export const DIAS_SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"] as const;
 
 export const DEFAULT_PREFERENCES: Preferences = {
   platformName: "Meus Estudos",
@@ -61,4 +69,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   focusBlockMinutes: 50,
   aiTiers: { leitura: "default", analise: "default", teoria: "default", questoes: "default", extras: "default", correcao: "default" },
   iaUsadaEm: "",
+  flashRetencao: 90,
+  flashNovosPorDia: 20,
+  disponibilidade: [60, 120, 120, 120, 120, 120, 60],
 };
