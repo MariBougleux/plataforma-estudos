@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+/* Fontes incluídas na própria plataforma (licença OFL, ver src/fonts). */
+@font-face {
+  font-family: "Fraunces Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/fraunces-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Literata Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url("../fonts/literata-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Modo escuro controlado pela classe .dark (ver src/lib/theme.ts) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   Tokens de cor
+   Paleta pastel: lilás, rosa, sálvia, azul e bege.
+   Cada cor tem uma versão suave (fundos) e uma forte (texto e ícones),
+   escolhidas para manter contraste legível sobre o fundo.
+------------------------------------------------------------------- */
+:root {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --surface-2: #f4efe7;
+  --text: #2d2935;
+  --text-muted: #6b6475;
+  --border: #e9e2d7;
+  --ring: #a993dd;
+
+  --lilas-soft: #ece5f8;
+  --lilas: #7a62c2;
+  --rosa-soft: #fbe6ec;
+  --rosa: #b8577a;
+  --salvia-soft: #e4eee2;
+  --salvia: #557a58;
+  --azul-soft: #e2eef9;
+  --azul: #437199;
+  --bege-soft: #f3eadb;
+  --bege: #84694c;
+
+  --danger: #b4463f;
+  --danger-soft: #f8e1df;
+
+  /* cor de destaque escolhida pelo usuário (padrão: lilás) */
+  --accent: var(--lilas);
+  --accent-soft: var(--lilas-soft);
+}
+
+.dark {
+  --bg: #16141b;
+  --surface: #1f1c26;
+  --surface-2: #27232f;
+  --text: #ece8f2;
+  --text-muted: #a69fb2;
+  --border: #322d3c;
+  --ring: #8f7bd0;
+
+  --lilas-soft: #2d2640;
+  --lilas: #c3b2f0;
+  --rosa-soft: #3a2530;
+  --rosa: #eeb0c4;
+  --salvia-soft: #24302a;
+  --salvia: #aecbaa;
+  --azul-soft: #1f2d3b;
+  --azul: #a9cbec;
+  --bege-soft: #332b22;
+  --bege: #dcc6a6;
+
+  --danger: #ef9a92;
+  --danger-soft: #3b2222;
+}
+
+[data-accent="rosa"] { --accent: var(--rosa); --accent-soft: var(--rosa-soft); }
+[data-accent="salvia"] { --accent: var(--salvia); --accent-soft: var(--salvia-soft); }
+[data-accent="azul"] { --accent: var(--azul); --accent-soft: var(--azul-soft); }
+[data-accent="bege"] { --accent: var(--bege); --accent-soft: var(--bege-soft); }
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --color-lilas: var(--lilas);
+  --color-lilas-soft: var(--lilas-soft);
+  --color-rosa: var(--rosa);
+  --color-rosa-soft: var(--rosa-soft);
+  --color-salvia: var(--salvia);
+  --color-salvia-soft: var(--salvia-soft);
+  --color-azul: var(--azul);
+  --color-azul-soft: var(--azul-soft);
+  --color-bege: var(--bege);
+  --color-bege-soft: var(--bege-soft);
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-reading: "Literata Variable", ui-serif, Georgia, serif;
+
+  --radius-card: 1.125rem;
+}
+
+/* Estilos de base em camada própria, para que as classes utilitárias tenham prioridade. */
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

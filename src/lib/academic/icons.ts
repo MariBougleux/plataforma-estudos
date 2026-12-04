@@ -1,0 +1,40 @@
+import {
+  Activity,
+  Apple,
+  Baby,
+  BookOpen,
+  Bone,
+  Brain,
+  ClipboardList,
+  Dna,
+  FlaskConical,
+  HeartPulse,
+  Microscope,
+  Pill,
+  ShieldPlus,
+  Stethoscope,
+  Syringe,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+
+/** Ícones disponíveis para as disciplinas. */
+export const SUBJECT_ICONS: Record<string, { icon: LucideIcon; label: string }> = {
+  livro: { icon: BookOpen, label: "Livro" },
+  estetoscopio: { icon: Stethoscope, label: "Estetoscópio" },
+  coracao: { icon: HeartPulse, label: "Coração" },
+  medicamento: { icon: Pill, label: "Medicamento" },
+  seringa: { icon: Syringe, label: "Seringa" },
+  cerebro: { icon: Brain, label: "Cérebro" },
+  bebe: { icon: Baby, label: "Bebê" },
+  microscopio: { icon: Microscope, label: "Microscópio" },
+  laboratorio: { icon: FlaskConical, label: "Laboratório" },
+  osso: { icon: Bone, label: "Osso" },
+  dna: { icon: Dna, label: "DNA" },
+  sinais: { icon: Activity, label: "Sinais vitais" },
+  nutricao: { icon: Apple, label: "Nutrição" },
+  saude: { icon: ShieldPlus, label: "Saúde coletiva" },
+  pessoas: { icon: Users, label: "Pessoas" },
+  lista: { icon: ClipboardList, label: "Lista" },
+};
+export const SUBJECT_ICON_KEYS = Object.keys(SUBJECT_ICONS) as [string, ...string[]];
