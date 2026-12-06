@@ -6,6 +6,7 @@
  * o texto do material. Se parar no meio, continua das páginas que faltam.
  */
 import { aiLimits, ask, askJson, type ModelTier } from "@/platform/ai";
+import { preferencesStore } from "@/lib/preferences/store";
 import { deleteAsset, fetchAsset, uploadAsset } from "@/platform/assets";
 import { nowIso } from "@/lib/data/ids";
 import { materiais } from "./store";
@@ -20,7 +21,9 @@ const MAX_LOTE = 6;
 
 export type OcrProgress = { feitas: number; total: number; mensagem: string };
 
-const PROMPT_PAGINAS = (nome: string, ns: number[]) => `Você recebeu ${ns.length} imagem(ns): as páginas ${ns.join(", ")} (nesta ordem) do material "${nome}", de um curso de Enfermagem.
+/** Curso do perfil, para a transcrição reconhecer os termos da área. */
+const cursoTxt = () => (preferencesStore.get().course.trim() ? ` (curso: ${preferencesStore.get().course.trim()})` : "");
+const PROMPT_PAGINAS = (nome: string, ns: number[]) => `Você recebeu ${ns.length} imagem(ns): as páginas ${ns.join(", ")} (nesta ordem) do material "${nome}", de um curso universitário${cursoTxt()}.
 Transcreva fielmente o texto de cada página, na ordem de leitura:
 - tabelas como tabelas em Markdown;
 - figuras, esquemas, gráficos e fluxogramas: descreva entre colchetes, ex.: [Figura: fluxograma do atendimento… com as etapas …], incluindo os textos que aparecem neles;
@@ -29,7 +32,7 @@ Transcreva fielmente o texto de cada página, na ordem de leitura:
 Se houver dados que identifiquem pacientes reais (nome completo, prontuário, documento), substitua por [dado omitido].
 Responda APENAS com JSON: { "paginas": [{ "n": NÚMERO DA PÁGINA, "texto": "…" }] }`;
 
-const PROMPT_IMAGEM = (nome: string) => `Esta imagem ("${nome}") é um material de estudo de Enfermagem.
+const PROMPT_IMAGEM = (nome: string) => `Esta imagem ("${nome}") é um material de estudo universitário${cursoTxt()}.
 Transcreva fielmente todo o texto dela; tabelas como tabelas em Markdown; figuras, esquemas e fluxogramas descritos entre colchetes, incluindo os textos que aparecem neles. Trechos ilegíveis: [ilegível]. Não resuma nem acrescente nada. Se houver dados que identifiquem pacientes reais, substitua por [dado omitido].
 Responda só com a transcrição, sem comentários.`;
 

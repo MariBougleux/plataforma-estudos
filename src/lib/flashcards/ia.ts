@@ -33,7 +33,7 @@ export async function gerarCartoes(p: PedidoCartoes, o: { signal?: AbortSignal; 
     .filter(Boolean);
   const disciplina = disciplinas.get(b.disciplinaId)?.nome ?? "";
   const tarefa = `Elabore exatamente ${quantidade} flashcards para o baralho "${b.nome}"${p.assunto ? ` sobre "${p.assunto}"` : ""}, para revisão com repetição espaçada.
-Um conceito por cartão. Na frente, uma pergunta objetiva e específica; no verso, a resposta curta e precisa (definições, critérios, valores, diferenças, condutas, cuidados de Enfermagem). Evite perguntas de sim ou não e respostas longas.
+Um conceito por cartão. Na frente, uma pergunta objetiva e específica; no verso, a resposta curta e precisa (definições, critérios, valores, diferenças, condutas e procedimentos da área do curso). Evite perguntas de sim ou não e respostas longas.
 ${fontes.length ? "Baseie-se nos materiais acima e cite a fonte de cada cartão." : 'Não há materiais anexados: use conhecimento geral de nível universitário, deixe "fonte" vazio e termine o verso com "(complementar — sem referência verificada)".'}
 ${existentes.length ? `Não repita estes cartões que já existem no baralho:\n${existentes.map((e, i) => `${i + 1}. ${e}`).join("\n")}\n` : ""}Formato:
 { "cartoes": [{ "frente": "pergunta", "verso": "resposta", "assunto": "título do assunto", "fonte": "[fonte: NOME, p. N] ou vazio" }] }`;

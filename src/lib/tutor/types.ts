@@ -17,12 +17,12 @@ export const MODO_TUTOR: Record<ModoTutor, { rotulo: string; dica: string; place
     rotulo: "Explicar um assunto",
     dica: "Uma explicação completa, do básico ao que cai em prova.",
     placeholder: "Ex.: Explique o balanço hídrico",
-    instrucao: "Explique o assunto de forma estruturada: conceito, fisiologia/fisiopatologia quando couber, classificação, cuidados de Enfermagem, o que mais cai em prova (quadro IMPORTANTE) e pegadinhas (quadro ATENCAO).",
+    instrucao: "Explique o assunto de forma estruturada: conceito, fisiologia/fisiopatologia quando couber, classificação, avaliação e conduta da área do curso, o que mais cai em prova (quadro IMPORTANTE) e pegadinhas (quadro ATENCAO).",
   },
   exemplos: {
     rotulo: "Exemplos práticos",
     dica: "Situações do dia a dia da prática que ilustram o assunto.",
-    placeholder: "Ex.: Exemplos de diagnósticos de Enfermagem para dor aguda",
+    placeholder: "Ex.: Exemplos de achados na avaliação da deglutição",
     instrucao: "Dê de 3 a 5 exemplos práticos e variados, cada um com uma linha de explicação de por que ilustra o conceito.",
   },
   caso: {

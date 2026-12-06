@@ -11,7 +11,7 @@
 // ---- Tipos de conteúdo que a pessoa escolhe ----
 
 export const CONTEUDOS = [
-  { id: "teoria", rotulo: "Desenvolvimento teórico", detalhe: "Assunto por assunto, com medicamentos, diagnósticos de Enfermagem e protocolos", itens: "2 a 5", grupo: "estudo" },
+  { id: "teoria", rotulo: "Desenvolvimento teórico", detalhe: "Assunto por assunto, com avaliação, diagnóstico e conduta da área, medicamentos (quando houver) e protocolos", itens: "2 a 5", grupo: "estudo" },
   { id: "tabelas", rotulo: "Tabelas comparativas", detalhe: "O que costuma confundir nas provas", itens: "6", grupo: "estudo" },
   { id: "casos", rotulo: "Casos clínicos comentados", detalhe: "Raciocínio clínico passo a passo (casos fictícios)", itens: "7", grupo: "estudo" },
   { id: "estrategia", rotulo: "Estratégia para provas", detalhe: "Prioridades, pegadinhas e erros comuns", itens: "8", grupo: "estudo" },

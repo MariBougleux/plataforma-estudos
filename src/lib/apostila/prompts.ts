@@ -1,13 +1,14 @@
 /**
  * Texto enviado à IA em cada etapa. Toda chamada leva, nesta ordem:
  *   1. o PROMPT DE ESTUDO ativo da pessoa (itens 1 a 14);
- *   2. as REGRAS DA PLATAFORMA (fontes, conteúdo complementar, segurança);
+ *   2. as REGRAS DA PLATAFORMA (fontes, conteúdo complementar, segurança) e o PERFIL da estudante (curso, semestre);
  *   3. o formato esperado (Markdown ou JSON);
  *   4. o texto dos materiais (ou das seções já geradas);
  *   5. o contexto da apostila e a tarefa desta etapa (no fim, perto da resposta).
  * Cada chamada é independente: não há memória entre etapas.
  */
 import { FORMAT_RULES, PLATFORM_RULES } from "@/lib/ai/platform-rules";
+import { perfilDaEstudante } from "@/lib/ai/perfil";
 import type { Assunto, Etapa } from "./types";
 
 export type Contexto = {
@@ -47,6 +48,7 @@ export function montar(c: Contexto, opts: { json: boolean; fontesTitulo: string;
     "",
     PLATFORM_RULES,
     "",
+    ...(perfilDaEstudante() ? [perfilDaEstudante(), ""] : []),
     opts.json ? JSON_RULE : FORMAT_RULES,
     "",
     ...(opts.fontesTitulo ? [opts.fontesTitulo, opts.fontes || "(nenhum texto disponível)", ""] : []),
@@ -80,7 +82,7 @@ Regras:
 - de 3 a 12 assuntos, na ordem didática em que devem ser estudados; agrupe tópicos pequenos num mesmo assunto;
 - cubra TODO o conteúdo importante: nenhuma página relevante pode ficar sem assunto;
 - "paginas": os números exatamente como marcados no texto ([p. N] ou [slide N]);
-- "prioridade": "alta" para o que é mais cobrado em provas e concursos de Enfermagem;
+- "prioridade": "alta" para o que é mais cobrado em provas e concursos da área do curso;
 - em "materiais", inclua todos os códigos que aparecem no texto.`;
 }
 
@@ -99,9 +101,9 @@ ${parciais}`;
 export function tarefaTeoria(a: Assunto, extra = ""): string {
   return `DESENVOLVIMENTO TEÓRICO DO ASSUNTO "${a.titulo}" (itens 2, 3, 4 e 5 do prompt de estudo).
 ${a.descricao ? `Sobre o assunto: ${a.descricao}\n` : ""}Desenvolva SOMENTE este assunto, a partir das páginas dos materiais acima, de forma clara, didática e aprofundada. Inclua o que o material trouxer:
-- conceitos, classificações, anatomia e fisiologia, fisiopatologia, etiologia, fatores de risco, sinais e sintomas, exames e critérios diagnósticos, complicações, tratamento, prevenção e cuidados de Enfermagem, relacionando teoria e prática (item 2);
-- medicamentos: classe, indicação, mecanismo de ação, dose, via, frequência, duração, contraindicações, efeitos colaterais, interações e cuidados de Enfermagem — doses e valores somente como estão no material, com a fonte (item 3);
-- diagnósticos de Enfermagem (NANDA-I e, quando pertinente, NOC e NIC), com características definidoras, fatores relacionados, resultados esperados, intervenções e o raciocínio clínico (item 4). Títulos e códigos de taxonomia que não estiverem no material vão num quadro [!COMPLEMENTAR];
+- conceitos, classificações, anatomia e fisiologia, fisiopatologia, etiologia, fatores de risco, sinais e sintomas, exames e critérios diagnósticos, complicações, tratamento, prevenção, avaliação e conduta profissional da área do curso, relacionando teoria e prática (item 2);
+- medicamentos, quando o material trouxer: classe, indicação, mecanismo de ação, dose, via, efeitos colaterais, interações e o que importa para a atuação profissional da área — doses e valores somente como estão no material, com a fonte (item 3);
+- avaliação e diagnóstico próprios da profissão do curso (instrumentos e protocolos de avaliação, achados, classificações, hipóteses diagnósticas), com resultados esperados, intervenções ou terapia e o raciocínio clínico que justifica cada conduta (item 4). Classificações, escalas, títulos e códigos que não estiverem no material vão num quadro [!COMPLEMENTAR];
 - protocolos, fluxogramas e algoritmos do material, com critérios de decisão, sequência, prioridades, sinais de alerta e justificativas (item 5); use um bloco mermaid "flowchart TD" quando ajudar a visualizar.
 Não trate dos outros assuntos da lista (têm seções próprias). Não faça questões, casos avaliativos nem revisão final (virão em etapas próprias).
 Comece exatamente com "## ${a.titulo}" e use ### para os subtítulos. Cite a fonte de cada informação dos materiais.${extra}`;
@@ -114,7 +116,7 @@ const SECOES: Record<string, (c: Contexto) => string> = {
 Faça tabelas em Markdown que diferenciem, entre todos os assuntos da apostila: doenças, síndromes, classificações, diagnósticos diferenciais, manifestações clínicas, medicamentos e tratamentos — destacando o que pode causar confusão nas provas. Cada tabela com um ### título, seguida de um quadro [!ATENCAO] com a principal confusão a evitar. Use só o que está nos materiais (com a fonte); o que for complementar, sinalize.
 Comece exatamente com "## Tabelas comparativas".`,
   casos: () => `CASOS CLÍNICOS E RACIOCÍNIO CLÍNICO (item 7 do prompt de estudo).
-Apresente de 2 a 4 casos clínicos FICTÍCIOS e realistas, ligados aos assuntos da apostila, e explique passo a passo: interpretação dos dados, identificação dos problemas, hipóteses, diagnósticos de Enfermagem, priorização das necessidades, intervenções e justificativas das condutas. Identifique o paciente só por idade, sexo e contexto (sem nome completo). Cada caso com um ### título.
+Apresente de 2 a 4 casos clínicos FICTÍCIOS e realistas, ligados aos assuntos da apostila, e explique passo a passo: interpretação dos dados, identificação dos problemas, hipóteses diagnósticas da área do curso, priorização, intervenções ou plano terapêutico e justificativas das condutas. Identifique o paciente só por idade, sexo e contexto (sem nome completo). Cada caso com um ### título.
 Comece exatamente com "## Casos clínicos comentados".`,
   estrategia: () => `ESTRATÉGIA PARA PROVAS E CONCURSOS (item 8 do prompt de estudo).
 Destaque os assuntos mais relevantes e potencialmente cobrados, conceitos indispensáveis, pegadinhas, erros comuns, confusões frequentes e dicas para identificar alternativas corretas. Inclua uma tabela que classifique os conteúdos por prioridade (alta, média, baixa) com o motivo. Use quadros [!ATENCAO] para pegadinhas e [!DICA] para macetes.
@@ -123,11 +125,11 @@ Comece exatamente com "## Estratégia para provas".`,
 IMPORTANTE: nesta tarefa você NÃO tem acesso à internet e não pode verificar diretrizes atuais. Por isso, conforme as regras da plataforma:
 - tudo o que você acrescentar aqui é COMPLEMENTAR: escreva cada ponto dentro de um quadro [!COMPLEMENTAR];
 - não escreva links, números de portaria, resoluções ou anos de publicação que não estejam nos materiais;
-- aponte onde o conteúdo dos materiais PODE divergir de recomendações mais recentes que você conhece, explicando a possível divergência, e indique qual órgão ou sociedade publica a recomendação oficial (Ministério da Saúde, ANVISA, COFEN, OMS, sociedades científicas) para a estudante conferir;
+- aponte onde o conteúdo dos materiais PODE divergir de recomendações mais recentes que você conhece, explicando a possível divergência, e indique qual órgão ou sociedade publica a recomendação oficial (Ministério da Saúde, ANVISA, o conselho profissional da área, OMS, sociedades científicas) para a estudante conferir;
 - se não houver ponto relevante a atualizar, diga isso.
 Comece exatamente com "## Atualização científica".`,
   revisao: () => `REVISÃO FINAL (item 10 do prompt de estudo).
-Elabore um quadro de revisão rápida (tabelas e listas curtas) com conceitos, definições, sinais e sintomas, critérios diagnósticos, medicamentos, doses relevantes (só as do material, com fonte), diagnósticos de Enfermagem, intervenções, protocolos e informações indispensáveis para a prova.
+Elabore um quadro de revisão rápida (tabelas e listas curtas) com conceitos, definições, sinais e sintomas, critérios diagnósticos, medicamentos, doses relevantes (só as do material, com fonte), achados de avaliação e diagnósticos da área, intervenções, protocolos e informações indispensáveis para a prova.
 Comece exatamente com "## Revisão final".`,
   resumo: () => `RESUMO RÁPIDO (material extra).
 Escreva um resumo de no máximo uma página com o essencial de cada assunto da apostila, em tópicos curtos, com as fontes.
@@ -165,7 +167,7 @@ ${anteriores.length ? `Não repita estas questões já feitas:\n${anteriores.map
 
 export function tarefaDiscursivas(): string {
   return `QUESTÕES DISCURSIVAS (item 12 do prompt de estudo).
-Elabore exatamente 5 questões discursivas de nível universitário, exigindo explicações aprofundadas, interpretação de situações clínicas, justificativas de diagnósticos, intervenções e condutas de Enfermagem.
+Elabore exatamente 5 questões discursivas de nível universitário, exigindo explicações aprofundadas, interpretação de situações clínicas, justificativas de diagnósticos, intervenções e condutas profissionais da área do curso.
 A resposta-modelo (item 14) fica no campo "respostaModelo" e será mostrada no gabarito, separada das questões.
 Formato:
 { "questoes": [{ "enunciado": "…", "respostaModelo": "resposta completa, em Markdown", "criterios": ["o que uma boa resposta precisa conter", "…"], "assunto": "título do assunto", "fonte": "[fonte: NOME, p. N]" }] }`;
@@ -173,7 +175,7 @@ Formato:
 
 export function tarefaCasosAvaliativos(): string {
   return `CASOS CLÍNICOS AVALIATIVOS (item 13 do prompt de estudo).
-Elabore exatamente 5 casos clínicos FICTÍCIOS, completos e coerentes com os materiais. Em "apresentacao" (Markdown), inclua: identificação (só idade, sexo, profissão e contexto — sem nome completo nem dados reais), queixa principal, história da moléstia atual (HMA), história pregressa e dados clínicos (sinais vitais, exame físico, exames complementares). Em "perguntas", de 3 a 5 perguntas que avaliem interpretação, diagnósticos de Enfermagem, prioridades, intervenções e justificativas.
+Elabore exatamente 5 casos clínicos FICTÍCIOS, completos e coerentes com os materiais. Em "apresentacao" (Markdown), inclua: identificação (só idade, sexo, profissão e contexto — sem nome completo nem dados reais), queixa principal, história da moléstia atual (HMA), história pregressa e dados de avaliação pertinentes à área do curso (exame clínico, protocolos de avaliação, exames complementares). Em "perguntas", de 3 a 5 perguntas que avaliem interpretação, hipóteses diagnósticas, prioridades, intervenções e justificativas.
 A resolução aprofundada (item 14) fica no campo "resolucao" e será mostrada no gabarito, separada dos casos.
 Formato:
 { "casos": [{ "titulo": "título curto", "apresentacao": "…", "perguntas": ["…"], "resolucao": "resolução de cada pergunta, em Markdown", "fonte": "[fonte: NOME, p. N]" }] }`;

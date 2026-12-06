@@ -11,6 +11,8 @@ declare global {
     __iaTeste?: {
       atrasoMs?: number;
       falharCom?: string;
+      /** Texto completo da última chamada (para os testes conferirem o que vai para a IA). */
+      ultimoPrompt?: string;
       chamadas?: {
         tarefa: string;
         bytes: number;
@@ -341,6 +343,7 @@ async function sample(prompt: string, opts: Opts = {}) {
     .split("\n")
     .slice(2)
     .join(" ");
+  t.ultimoPrompt = prompt;
   (t.chamadas ??= []).push({
     tarefa: (prompt.includes("ETAPA ATUAL") ? aposEtapa : prompt).slice(0, 90),
     bytes: bytes(prompt),

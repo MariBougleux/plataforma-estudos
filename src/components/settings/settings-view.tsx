@@ -95,7 +95,7 @@ function ProfileSection() {
             id="course"
             value={prefs.course}
             maxLength={80}
-            placeholder="Ex.: Enfermagem"
+            placeholder="Ex.: Fonoaudiologia"
             onChange={(e) => updatePreferences({ course: e.target.value })}
           />
         </Field>
@@ -107,6 +107,19 @@ function ProfileSection() {
             onChange={(e) => updatePreferences({ institution: e.target.value })}
           />
         </Field>
+        <Field label="Semestre atual" htmlFor="semester" hint="Opcional. Ex.: 6º">
+          <TextInput id="semester" value={prefs.semester} maxLength={20} onChange={(e) => updatePreferences({ semester: e.target.value })} />
+        </Field>
+        <Field label="Previsão de formatura (ano)" htmlFor="graduationYear" hint="Opcional.">
+          <TextInput
+            id="graduationYear"
+            inputMode="numeric"
+            value={prefs.graduationYear}
+            placeholder="AAAA"
+            onChange={(e) => updatePreferences({ graduationYear: e.target.value.replace(/\D/g, "").slice(0, 4) })}
+          />
+        </Field>
+        <p className="text-[12.5px] text-muted sm:col-span-2">O curso, a instituição e o semestre vão junto em cada pedido à IA, para ela usar a linguagem, as condutas e os exemplos da sua área.</p>
       </div>
     </Section>
   );

@@ -5,7 +5,7 @@
  * - aulas com data (quando há um compromisso "Aula" da mesma disciplina no dia,
  *   o conteúdo da aula entra nele em vez de aparecer duas vezes);
  * - revisões de flashcards marcadas pelo FSRS, de hoje em diante;
- * - atividades das ligas acadêmicas e da iniciação científica que têm data.
+ * - atividades das ligas acadêmicas e da iniciação científica que têm data (encontros, etapas e prazos de tarefas).
  */
 import { TIPOS_COM_DATA, TIPO_ATIVIDADE_CURTO, type Atividade } from "@/lib/extra/types";
 import type { Aula, Avaliacao } from "@/lib/academic/types";
@@ -115,13 +115,14 @@ export function itensDoPeriodo(f: Fontes, de: string, ate: string, hoje = todayL
   }
 
   for (const { a, contexto } of f.atividades ?? []) {
-    if (!a.data || a.data < de || a.data > ate || !TIPOS_COM_DATA.includes(a.tipo)) continue;
+    // Encontros e etapas sempre têm data; tarefas entram quando têm prazo.
+    if (!a.data || a.data < de || a.data > ate || !(TIPOS_COM_DATA.includes(a.tipo) || a.tipo === "tarefa")) continue;
     out.push({
       key: `x:${a.id}`,
       data: a.data,
       hora: a.hora,
       duracao: a.duracao,
-      titulo: a.titulo,
+      titulo: a.tipo === "tarefa" ? `Prazo: ${a.titulo}` : a.titulo,
       tipo: a.origem === "liga" ? "liga" : "pesquisa",
       disciplinaId: "",
       descricao: [TIPO_ATIVIDADE_CURTO[a.tipo], a.local, a.descricao].filter(Boolean).join(" · "),

@@ -87,7 +87,7 @@ export async function perguntarAoTutor(p: PedidoTutor, o: { signal?: AbortSignal
     json: false,
     fontes: temFontes ? textoFontes : undefined,
     contexto: [
-      "- Você é o TUTOR ACADÊMICO da plataforma: paciente, claro e exigente, como um bom professor de Enfermagem. Fale diretamente com a estudante.",
+      "- Você é o TUTOR ACADÊMICO da plataforma: paciente, claro e exigente, como um bom professor do curso da estudante (veja o perfil). Fale diretamente com a estudante.",
       disc ? `- Disciplina: ${disc}` : "",
       fontes.length ? `- Materiais:\n${listaMateriais(fontes)}` : "",
       externa ? `- A fonte externa foi colada pela estudante; cite-a como [fonte: ${c.externaNome.trim() || "fonte externa"}].` : "",

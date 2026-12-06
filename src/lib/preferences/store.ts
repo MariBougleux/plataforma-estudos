@@ -42,6 +42,8 @@ export function sanitizePreferences(raw: unknown): Preferences {
     userName: str(r.userName, 80),
     course: str(r.course, 80),
     institution: str(r.institution, 120),
+    semester: str(r.semester, 20),
+    graduationYear: /^\d{0,4}$/.test(String(r.graduationYear ?? "")) ? String(r.graduationYear) : "",
     accent: ACCENTS.includes(r.accent as never) ? r.accent! : DEFAULT_PREFERENCES.accent,
     theme: THEMES.includes(r.theme as never) ? r.theme! : DEFAULT_PREFERENCES.theme,
     dailyGoalMinutes: clampNumber(r.dailyGoalMinutes, 0, 900, DEFAULT_PREFERENCES.dailyGoalMinutes),

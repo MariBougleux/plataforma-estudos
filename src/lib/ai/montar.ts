@@ -1,10 +1,11 @@
 /**
  * Monta o texto de uma chamada avulsa à IA (prática, flashcards, tutor), na
- * mesma ordem das apostilas: prompt de estudo, regras da plataforma, formato,
+ * mesma ordem das apostilas: prompt de estudo, regras da plataforma, perfil, formato,
  * materiais, contexto e, por último, a tarefa.
  */
 import { FORMAT_RULES, PLATFORM_RULES } from "./platform-rules";
 import { whenStudyPromptReady } from "./study-prompt-store";
+import { perfilDaEstudante } from "./perfil";
 import { JSON_RULE, TITULO_MATERIAIS } from "@/lib/apostila/prompts";
 
 export type PartesPrompt = {
@@ -23,6 +24,7 @@ export async function montarPrompt(p: PartesPrompt): Promise<string> {
     "",
     PLATFORM_RULES,
     "",
+    ...(perfilDaEstudante() ? [perfilDaEstudante(), ""] : []),
     p.json ? JSON_RULE : FORMAT_RULES,
     "",
     ...(p.fontes !== undefined ? [TITULO_MATERIAIS, p.fontes || "(nenhum texto disponível)", ""] : []),

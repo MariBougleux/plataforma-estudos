@@ -19,7 +19,7 @@ export type AiTask = (typeof AI_TASKS)[number];
 export const AI_TASK_LABELS: Record<AiTask, { label: string; hint: string }> = {
   leitura: { label: "Leitura de páginas escaneadas e imagens", hint: "Transcreve o texto e descreve figuras e tabelas." },
   analise: { label: "Análise dos materiais e sumário", hint: "Primeira etapa: identifica os assuntos e onde estão." },
-  teoria: { label: "Desenvolvimento dos assuntos", hint: "Teoria, medicamentos, diagnósticos de Enfermagem, protocolos, tabelas e casos." },
+  teoria: { label: "Desenvolvimento dos assuntos", hint: "Teoria, avaliação, diagnóstico e conduta da sua área, protocolos, tabelas e casos." },
   questoes: { label: "Questões, casos avaliativos e gabarito", hint: "Objetivas, discursivas e casos clínicos." },
   extras: { label: "Resumos, mapas, fluxogramas, flashcards e revisões", hint: "Conteúdos complementares da apostila." },
   correcao: { label: "Correção de respostas e explicação de erros", hint: "Corrige discursivas e explica por que uma alternativa está errada." },
@@ -38,6 +38,10 @@ export type Preferences = {
   userName: string;
   course: string;
   institution: string;
+  /** Semestre que está cursando (texto livre, ex.: "6º"). */
+  semester: string;
+  /** Ano previsto de formatura (só dígitos; o perfil da IA usa quando tem 4). */
+  graduationYear: string;
   accent: Accent;
   theme: ThemePref;
   dailyGoalMinutes: number;
@@ -63,6 +67,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   userName: "",
   course: "",
   institution: "",
+  semester: "",
+  graduationYear: "",
   accent: "lilas",
   theme: "auto",
   dailyGoalMinutes: 120,

@@ -48,7 +48,7 @@ marcadas "TESTE LOCAL"); nenhum dos dois entra no build publicado.
 - **Diálogos:** o claude.ai bloqueia alert/confirm/print do navegador; confirmações e janelas são feitas na própria página.
 - **Geração longa em etapas** (`src/lib/apostila/`): `plan.ts` monta a lista de etapas, `prompts.ts` o texto de
   cada chamada, `runner.ts` executa uma etapa por vez e salva o resultado ao terminar. Cada chamada leva: prompt de
-  estudo (versão ativa), regras da plataforma, regras de formato, texto dos materiais (até 150 KB; o que passar
+  estudo (versão ativa), regras da plataforma, perfil da estudante (curso, instituição, semestre, formatura), regras de formato, texto dos materiais (até 150 KB; o que passar
   disso é cortado com aviso na seção) e a tarefa da etapa; o total fica abaixo do limite de 256 KiB do claude.ai.
   - "Pausar" termina a etapa atual e para; "Parar agora" cancela a chamada em andamento (essa etapa volta a
     pendente). Erro numa etapa não para as outras, exceto os que impedem todas (sem autorização, limite de uso
@@ -143,7 +143,7 @@ projeto, como usar e configurações.
 | Flashcards | `#flashcards` | hoje (para revisar, novos, revisados), próximos 7 dias, baralhos por disciplina, novo cartão/baralho, gerar com a IA, importar das apostilas, configurar a revisão |
 | Baralho | `#baralho-<id>` | cartões com filtros (assunto, situação, busca), editar, suspender, recomeçar, excluir; revisar o baralho ou um assunto |
 | Revisão | `#revisao` | sessão de revisão (recorte vindo de onde foi aberta: tudo, baralho, disciplina ou assunto) |
-| Cronograma | `#cronograma` | cronômetro e meta do dia; dia/semana/mês com filtro por disciplina; novo compromisso; detalhes de cada item; planejador |
+| Cronograma | `#cronograma` | cronômetro e meta do dia; dia/semana/mês com filtro por disciplina; novo compromisso; detalhes de cada item; planejador; levar para a agenda (.ics) |
 | Desempenho | `#desempenho` | período e disciplina; indicadores, gráficos (com tabela), por disciplina, por assunto, dificuldades, apostilas, simulados |
 | Tutor | `#tutor` | lista de conversas e conversa aberta; nova conversa/ajustar (disciplina, materiais, fontes, fonte externa); modo de ajuda |
 | Ligas acadêmicas | `#ligas` | ligas com cargo, próximo encontro e carga horária; total de horas |
@@ -265,6 +265,7 @@ Nenhum. Tudo roda no claude.ai: hospedagem, banco, arquivos e IA.
 | 7 | Desempenho e tutor | ✅ |
 | 8 | Testes, segurança, responsividade, acessibilidade, importação de backup | ✅ |
 | 9 | Ligas acadêmicas e iniciação científica (com cronograma, busca e backup v7) | ✅ |
+| 10 | Perfil do curso nas chamadas de IA, modelo de prompt para Fonoaudiologia, prazos de tarefas no cronograma, exportação para a agenda (.ics) | ✅ |
 
 ## 9. Qualidade e segurança
 

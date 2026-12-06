@@ -3,7 +3,7 @@
  * aulas e revisões de flashcards; cronômetro de estudo; planejador.
  */
 import { useMemo, useState } from "react";
-import { CalendarPlus, ChevronLeft, ChevronRight, Sparkles, Trash2 } from "lucide-react";
+import { CalendarArrowDown, CalendarPlus, ChevronLeft, ChevronRight, Sparkles, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,6 +13,7 @@ import { CronometroCard } from "@/components/agenda/cronometro";
 import { EventoFormDialog } from "@/components/agenda/evento-form";
 import { ItemDialog } from "@/components/agenda/item-dialog";
 import { PlanejadorDialog } from "@/components/agenda/planejador-dialog";
+import { ExportarAgendaDialog } from "@/components/agenda/exportar-agenda";
 import { VisaoDia, VisaoMes, VisaoSemana } from "@/components/agenda/visoes";
 import { aulas, avaliacoes, disciplinas } from "@/lib/academic/store";
 import { todayLocal } from "@/lib/data/ids";
@@ -48,6 +49,7 @@ export default function CronogramaPage() {
   const [novo, setNovo] = useState<{ data: string } | null>(null);
   const [planejando, setPlanejando] = useState(false);
   const [aviso, setAviso] = useState("");
+  const [exportando, setExportando] = useState(false);
 
   const setVisao = (v: Visao) => ((lembrado = { visao: v, data }), setVisaoState(v));
   const setData = (d: string) => ((lembrado = { visao, data: d }), setDataState(d));
@@ -91,6 +93,9 @@ export default function CronogramaPage() {
     return disc ? lista.map((i) => (i.tipo === "flashcards" ? { ...i, disciplinaId: disc } : i)) : lista;
   }, [disc, evs, avs, lessons, decks, cards, dFlash, diaHoje, prefs.flashNovosPorDia, extras, de, ate]);
   const mapa = useMemo(() => porDia(itens), [itens]);
+  const todosDoPeriodo = (d1: string, d2: string) =>
+    itensDoPeriodo({ eventos: evs, avaliacoes: avs, aulas: lessons, cartoes: [], diasFlash: dFlash, novosRestantes: 0, atividades: extras }, d1, d2);
+  const nomeDoItem = (it: ItemAgenda) => it.contexto || (it.disciplinaId ? (disciplinas.get(it.disciplinaId)?.nome ?? "") : "");
   const livre = (d: string) => prefs.disponibilidade[diaDaSemana(d)] ?? 0;
 
   // O item aberto acompanha as mudanças (concluir, editar).
@@ -117,6 +122,9 @@ export default function CronogramaPage() {
             </Button>
             <Button variant="soft" onClick={() => setPlanejando(true)}>
               <Sparkles className="size-4" aria-hidden /> Planejar estudos
+            </Button>
+            <Button variant="outline" onClick={() => setExportando(true)}>
+              <CalendarArrowDown className="size-4" aria-hidden /> Levar para a agenda
             </Button>
           </>
         }
@@ -206,6 +214,7 @@ export default function CronogramaPage() {
 
       {abertoAtual && <ItemDialog item={abertoAtual} onClose={() => setAberto(null)} />}
       {novo && <EventoFormDialog inicial={{ data: novo.data, disciplinaId: disc }} onClose={() => setNovo(null)} />}
+      {exportando && <ExportarAgendaDialog gerar={todosDoPeriodo} nomeDe={nomeDoItem} onClose={() => setExportando(false)} />}
       {planejando && (
         <PlanejadorDialog
           onClose={() => setPlanejando(false)}

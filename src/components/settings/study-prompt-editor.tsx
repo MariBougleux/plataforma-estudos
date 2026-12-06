@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { PLATFORM_RULES } from "@/lib/ai/platform-rules";
 import { activateStudyPromptVersion, MAX_PROMPT_CHARS, saveStudyPrompt, useStudyPrompt } from "@/lib/ai/study-prompt-store";
 import { cn } from "@/lib/utils";
+import { FONO_STUDY_PROMPT } from "@/lib/ai/default-study-prompt";
+import { usePreferences } from "@/lib/preferences/store";
 import { inputClasses } from "@/components/ui/field";
 
 const dateFormat = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
@@ -20,6 +22,23 @@ export function StudyPromptEditor() {
   const value = draft ?? active.content;
   const dirty = draft !== null && draft !== active.content;
   const tooLong = value.length > MAX_PROMPT_CHARS;
+  const curso = usePreferences().course.trim();
+  const falaDeEnfermagem = /enfermagem/i.test(active.content) && !/enferm/i.test(curso);
+  const ehFono = /fono/i.test(curso);
+
+  async function usarModeloFono() {
+    setSaving(true);
+    setError("");
+    try {
+      const version = await saveStudyPrompt(FONO_STUDY_PROMPT, "Adaptado para Fonoaudiologia");
+      setDraft(null);
+      setSavedMessage(`Versão ${version} (Fonoaudiologia) salva e ativada. As anteriores continuam no histórico.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível salvar.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function save() {
     if (!dirty || !draft?.trim() || tooLong) return;
@@ -47,6 +66,29 @@ export function StudyPromptEditor() {
           Versão ativa: {active.version}
         </Badge>
       </div>
+      {falaDeEnfermagem && draft === null && (
+        <div className="rounded-xl border border-bege/40 bg-bege-soft px-4 py-3 text-[13.5px] text-text" data-aviso-prompt>
+          {ehFono ? (
+            <>
+              <p>O prompt de estudo ativo foi escrito para Enfermagem (cuidados e diagnósticos de Enfermagem, NANDA-I, COFEN), mas o seu curso é {curso}.</p>
+              <p className="mt-1 text-muted">Há um modelo com a mesma estrutura (itens 1 a 14) adaptado para Fonoaudiologia: avaliação e instrumentos, diagnóstico e conduta fonoaudiológica, CFFa e SBFa.</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button size="sm" onClick={() => void usarModeloFono()} disabled={saving}>
+                  Usar o modelo de Fonoaudiologia
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => (setDraft(FONO_STUDY_PROMPT), setNote("Adaptado para Fonoaudiologia"))}>
+                  Ver e ajustar antes de salvar
+                </Button>
+              </div>
+            </>
+          ) : (
+            <p>
+              O prompt de estudo ativo fala de Enfermagem.{" "}
+              {curso ? `Pelo seu perfil, a IA adapta para ${curso}, mas o ideal é editar o texto abaixo.` : "Preencha o seu curso no Perfil para a IA adaptar, ou edite o texto abaixo."}
+            </p>
+          )}
+        </div>
+      )}
       <textarea
         id="studyPrompt"
         value={value}

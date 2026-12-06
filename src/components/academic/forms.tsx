@@ -67,7 +67,7 @@ export function ProgramDialog({ item, onClose, onCreated }: Close & { item?: Pro
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <Field label="Nome" htmlFor="prog-nome">
-            <TextInput id="prog-nome" value={nome} maxLength={120} required placeholder="Ex.: Enfermagem" onChange={(e) => setNome(e.target.value)} />
+            <TextInput id="prog-nome" value={nome} maxLength={120} required placeholder="Ex.: Fonoaudiologia" onChange={(e) => setNome(e.target.value)} />
           </Field>
         </div>
         <Field label="Tipo" htmlFor="prog-tipo">
